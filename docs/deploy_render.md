@@ -16,6 +16,9 @@ Render tao URL nhu `https://ten-service.onrender.com`. Trong Environment, dat:
 
 - `ALLOWED_HOSTS`: hostname khong co scheme, vi du `ten-service.onrender.com`.
 
+Chi can khai bao hostname nhu tren; backend tu cho phep ca hostname kem dung cong
+`$PORT` ma Render dung cho health check (vi du `ten-service.onrender.com:10000`).
+
 Luu URL Render day du de cau hinh Vercel o buoc tiep theo.
 
 ## 2. Deploy giao dien tren Vercel

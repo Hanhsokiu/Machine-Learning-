@@ -118,7 +118,21 @@ class App:
         self.allowed_origins: set = set()
 
     def set_port(self, port: int) -> None:
-        hosts = {item.strip().lower() for item in os.getenv("ALLOWED_HOSTS", "").split(",") if item.strip()}
+        configured_hosts = {item.strip().lower() for item in os.getenv("ALLOWED_HOSTS", "").split(",") if item.strip()}
+        hosts = set(configured_hosts)
+        # Render's internal health check may send Host with the service port
+        # (for example, machine-learning.onrender.com:10000). Allow that exact
+        # port when ALLOWED_HOSTS contains the documented bare hostname.
+        for host in configured_hosts:
+            try:
+                parsed_host = urlparse(f"//{host}")
+                hostname = parsed_host.hostname
+                has_port = parsed_host.port is not None
+            except ValueError:  # Keep malformed entries from breaking startup.
+                continue
+            if hostname and not has_port:
+                host_with_port = f"[{hostname}]:{port}" if ":" in hostname else f"{hostname}:{port}"
+                hosts.add(host_with_port)
         origins = {item.strip().rstrip("/") for item in os.getenv("ALLOWED_ORIGINS", "").split(",") if item.strip()}
         self.allowed_hosts = hosts or {f"127.0.0.1:{port}", f"localhost:{port}"}
         self.allowed_origins = origins or {
