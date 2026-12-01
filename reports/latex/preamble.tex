@@ -3,7 +3,9 @@
 \setsansfont{Latin Modern Sans}
 \setmonofont{Latin Modern Mono}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage[a4paper,margin=2.4cm]{geometry}
+% Le de in dong quyen (quy dinh trinh bay cua Truong DH GTVT: tren/duoi 2-2,5 cm, trai 3-3,5 cm, phai 1,5-2 cm).
+% Khi in hai mat (tuy chon twoside o main.tex), 'left' tu dong la le phia gay o ca trang chan va le.
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2cm,headheight=14pt,headsep=0.6cm,footskip=1.1cm]{geometry}
 \usepackage{graphicx,booktabs,array,multirow,xcolor,enumitem,caption,subcaption}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \usepackage{listings}
@@ -14,6 +16,7 @@
 \usepackage{fancyhdr}
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
+\widowpenalty=10000 \clubpenalty=10000  % khong de dong le loi o dau/cuoi trang
 \setlength{\parindent}{0pt}
 \linespread{1.08}
 \setlist{nosep,leftmargin=*}
@@ -77,3 +80,8 @@
 
 \lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,breaklines=true,
         keywordstyle=\color{blue!60!black},commentstyle=\color{gray},language=Python}
+
+% ---- sang trang le (chi co tac dung khi in hai mat): trang trang chen vao khong co header/footer ----
+\makeatletter
+\newcommand{\sangtrangle}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\fi\fi}
+\makeatother

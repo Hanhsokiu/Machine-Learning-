@@ -1,4 +1,5 @@
 % Bien dich: cd reports/latex && latexmk -xelatex main.tex   (hoac: make report o thu muc goc)
+% In mot mat (mac dinh). In hai mat: them twoside -> \documentclass[11pt,a4paper,twoside]{article}
 \documentclass[11pt,a4paper]{article}
 \input{preamble}
 \input{generated/numbers}
@@ -13,9 +14,10 @@
 % =======================================
 
 \begin{document}
-\input{chapters/00_titlepage}
-\tableofcontents
-\clearpage
+\input{chapters/00_titlepage}   % bia chinh (co khung) + bia phu
+\setcounter{page}{1}
+{\setlength{\parskip}{0pt}\tableofcontents}   % muc luc gon trong 1 trang
+\sangtrangle
 \input{chapters/01_gioithieu}
 \input{chapters/02_phanA}
 \input{chapters/03_phanB}

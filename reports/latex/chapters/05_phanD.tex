@@ -14,8 +14,8 @@ Cho một thiết bị quay đã có dữ liệu rung ở trạng thái bình th
 
 \begin{figure}[h]\centering
 % Anh tu dong hien khi co tep reports/figures/anh_gan_dien_thoai.jpg (hoac .png)
-\IfFileExists{../figures/anh_gan_dien_thoai.jpg}{\includegraphics[width=0.5\linewidth,height=6cm,keepaspectratio]{anh_gan_dien_thoai.jpg}}{%
-\IfFileExists{../figures/anh_gan_dien_thoai.png}{\includegraphics[width=0.5\linewidth,height=6cm,keepaspectratio]{anh_gan_dien_thoai.png}}{%
+\IfFileExists{../figures/anh_gan_dien_thoai.jpg}{\includegraphics[width=0.5\linewidth,height=7cm,keepaspectratio]{anh_gan_dien_thoai.jpg}}{%
+\IfFileExists{../figures/anh_gan_dien_thoai.png}{\includegraphics[width=0.5\linewidth,height=7cm,keepaspectratio]{anh_gan_dien_thoai.png}}{%
 \fbox{\parbox[c][3cm][c]{0.5\linewidth}{\centering\small [Ảnh vị trí gắn điện thoại:\\ tệp \code{reports/figures/anh\_gan\_dien\_thoai.jpg}]}}}}
 \caption{Vị trí gắn điện thoại trên hộp mô tơ của quạt bàn Senko B1616.}\label{fig:phone-mount}
 \end{figure}
@@ -138,7 +138,7 @@ Cho một thiết bị quay đã có dữ liệu rung ở trạng thái bình th
 
 \paragraph{Ảnh hưởng của tần số lấy mẫu.} Để định lượng giới hạn của cảm biến điện thoại, chúng tôi hạ tần số lấy mẫu (có lọc chống chồng phổ, \code{scipy.signal.resample\_poly}) xuống 12\,kHz, 1\,kHz và 200\,Hz, giữ nguyên thời lượng cửa sổ (\cref{tab:cwrufs}, \cref{fig:cwru-fs}). Ở 12\,kHz kết quả vẫn hoàn hảo; ở 1\,kHz tỷ lệ phát hiện giảm rõ, lỗi bi khó nhất; ở 200\,Hz AUC chỉ còn khoảng 0,7 và phần lớn lỗi không bị phát hiện. Nguyên nhân vật lý: lỗi ổ lăn biểu hiện chủ yếu ở cộng hưởng kết cấu tần số kHz bị điều biến bởi tần số lỗi (với ổ 6205 ở 1797 vòng/phút, tần số lỗi vòng ngoài khoảng $3{,}6\times f_r\approx107$\,Hz, đã vượt Nyquist 100\,Hz). \Cref{fig:cwru-spectra} cho thấy ở 48\,kHz phổ các lỗi tách biệt rõ trên dải 2--6\,kHz, còn sau khi hạ về 200\,Hz các phổ gần như chồng lên nhau. \textbf{Hệ quả:} cảm biến điện thoại phù hợp với lỗi \emph{tần số thấp} (mất cân bằng, lỏng, cọ xát ở vài bậc đầu của $f_r$), như trong thí nghiệm quạt; với lỗi ổ lăn cần gia tốc kế có $f_s\ge10$\,kHz.
 
-\begin{table}[h]\centering\small
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4.5pt}
 \caption{PCA $T^2$+SPE trên CWRU theo tần số lấy mẫu; ba cột cuối là tỷ lệ phát hiện theo đường kính lỗi.}\label{tab:cwrufs}
 \input{generated/cwru_fs}
 \end{table}

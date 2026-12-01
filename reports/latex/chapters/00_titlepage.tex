@@ -1,9 +1,6 @@
-% Trang bia theo mau cua nhom (Truong DH Giao thong Van tai). Logo: reports/figures/logo_utc.png
-\begin{titlepage}
-\begin{tikzpicture}[remember picture,overlay]
-  \draw[line width=0.9pt] ([xshift=2.2cm,yshift=-1.8cm]current page.north west)
-    rectangle ([xshift=-1.6cm,yshift=1.8cm]current page.south east);
-\end{tikzpicture}
+% Bia chinh (theo mau cua nhom, co khung) va bia phu (cung noi dung, khong khung; in tren giay thuong,
+% dat ngay sau bia chinh khi dong quyen). Logo: reports/figures/logo_utc.png
+\newcommand{\NoiDungBia}{%
 \centering
 \vspace*{2mm}
 {\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI\par}
@@ -35,4 +32,20 @@ Khoá: & K64
 \vfill
 {\large Hà Nội, năm 2026\par}
 \vspace*{2mm}
+}
+
+% ---------------- Bia chinh ----------------
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=0.9pt] ([xshift=2.2cm,yshift=-1.8cm]current page.north west)
+    rectangle ([xshift=-1.6cm,yshift=1.8cm]current page.south east);
+\end{tikzpicture}
+\NoiDungBia
 \end{titlepage}
+\sangtrangle
+
+% ---------------- Bia phu ----------------
+\begin{titlepage}
+\NoiDungBia
+\end{titlepage}
+\sangtrangle
