@@ -2,7 +2,8 @@
 
 Ung dung duoc tach thanh backend Python tren Render va giao dien tinh tren Vercel.
 Vercel phuc vu `webapp/static/`, chuyen `/api/*` va `/files/*` toi Render. Cau hinh
-proxy nam trong `vercel.mjs`; file nay can `RENDER_BACKEND_URL` trong moi lan build.
+proxy nam trong `vercel.json`; neu doi URL backend Render, cap nhat cac `destination`
+trong file nay.
 
 ## 1. Deploy backend tren Render
 
@@ -24,13 +25,9 @@ Luu URL Render day du de cau hinh Vercel o buoc tiep theo.
 ## 2. Deploy giao dien tren Vercel
 
 Import cung repository GitHub, branch `main`. Chon Framework Preset `Other`, Root
-Directory la repository root (`.`), khong dat Build Command. `vercel.mjs` tu cau hinh
-Output Directory la `webapp/static` va tao cac rewrite can thiet.
-
-Truoc lan deploy dau tien, them Environment Variable cho Production (va Preview neu can):
-
-- `RENDER_BACKEND_URL`: URL HTTPS goc cua Render, vi du `https://ten-service.onrender.com`
-  (khong them duong dan `/api` hay dau `/` cuoi).
+Directory la repository root (`.`), khong dat Build Command. `vercel.json` cau hinh
+Output Directory la `webapp/static` va khai bao day du `destination` cho cac rewrite;
+khong can them `RENDER_BACKEND_URL` tren Vercel.
 
 Sau khi Vercel deploy xong, lay domain production cua site, vi du
 `https://ten-site.vercel.app`.
