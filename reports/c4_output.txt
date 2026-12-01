@@ -1,0 +1,14 @@
+
+Pho suy giam nhanh  (sai so tuong doi = ||A - A_k|| / sigma_(k+1), toi uu = 1)
+  SVD day du    thoi gian   1.610 +/- 0.372 s   sai so 1.0000 +/- 0.0000
+  rSVD q=0      thoi gian   0.048 +/- 0.011 s   sai so 1.0008 +/- 0.0009
+  rSVD q=1      thoi gian   0.068 +/- 0.006 s   sai so 1.0000 +/- 0.0000
+  rSVD q=2      thoi gian   0.110 +/- 0.019 s   sai so 1.0000 +/- 0.0000
+  lap luy thua  thoi gian   6.643 +/- 0.622 s   sai so 1.0000 +/- 0.0000
+
+Pho suy giam cham  (sai so tuong doi = ||A - A_k|| / sigma_(k+1), toi uu = 1)
+  SVD day du    thoi gian   1.985 +/- 0.517 s   sai so 1.0000 +/- 0.0000
+  rSVD q=0      thoi gian   0.059 +/- 0.014 s   sai so 2.0269 +/- 0.1326
+  rSVD q=1      thoi gian   0.107 +/- 0.035 s   sai so 1.0979 +/- 0.0300
+  rSVD q=2      thoi gian   0.127 +/- 0.026 s   sai so 1.0150 +/- 0.0075
+  lap luy thua  thoi gian  39.129 +/- 5.454 s   sai so 1.0000 +/- 0.0000

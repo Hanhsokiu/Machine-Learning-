@@ -1,0 +1,79 @@
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,array,multirow,xcolor,enumitem,caption,subcaption}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\usepackage{fancyhdr}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\linespread{1.08}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../figures/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Đề tài 8 -- PCA, SVD và xấp xỉ hạng thấp}
+\rhead{\small Nhóm \NhomSo}
+\cfoot{\small Trang \thepage}
+
+% ---- dinh ly (tieng Viet) ----
+\theoremstyle{plain}
+\newtheorem{theorem}{Định lý}[section]
+\newtheorem{proposition}[theorem]{Mệnh đề}
+\newtheorem{lemma}[theorem]{Bổ đề}
+\newtheorem{corollary}[theorem]{Hệ quả}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Định nghĩa}
+\newtheorem{assumption}[theorem]{Giả thiết}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Nhận xét}
+\renewcommand{\proofname}{Chứng minh}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% ---- ten goi tieng Viet ----
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
+\SetKwInput{KwIn}{Vào}\SetKwInput{KwOut}{Ra}
+\crefname{theorem}{Định lý}{Định lý}
+\crefname{proposition}{Mệnh đề}{Mệnh đề}
+\crefname{lemma}{Bổ đề}{Bổ đề}
+\crefname{figure}{Hình}{Hình}
+\crefname{table}{Bảng}{Bảng}
+\crefname{section}{Mục}{Mục}
+\crefname{subsection}{Mục}{Mục}
+\crefname{algocf}{Thuật toán}{Thuật toán}
+\crefname{equation}{}{}
+\crefname{appendix}{Phụ lục}{Phụ lục}
+
+% ---- ky hieu ----
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\T}{^{\top}}
+\newcommand{\Xc}{X_{\mathrm c}}
+\newcommand{\SPE}{\mathrm{SPE}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,breaklines=true,
+        keywordstyle=\color{blue!60!black},commentstyle=\color{gray},language=Python}

@@ -1,0 +1,116 @@
+\section{Phần A -- Phát triển phương pháp và cài đặt}\label{sec:A}
+
+Toàn bộ thuật toán trong phần này được cài đặt trong gói \code{lowrank/} chỉ dùng NumPy và SciPy (đại số tuyến tính cơ bản, phân phối thống kê); không dùng hàm huấn luyện dựng sẵn. Kết quả được đối chiếu với scikit-learn trong \code{tests/test\_vs\_sklearn.py} (\cref{tab:tests}).
+
+\subsection{A1. PCA từ bài toán tối ưu; hai cách tính}\label{sec:A1}
+
+\paragraph{Dẫn xuất.} Tìm $U\in\R^{d\times k}$ có các cột trực chuẩn sao cho phép chiếu $x\mapsto \mu+UU\T(x-\mu)$ tái tạo dữ liệu tốt nhất:
+\begin{equation}\label{eq:pca-obj}
+\min_{U\T U=I_k}\ \frac{1}{n-1}\sum_{i=1}^n \norm{x_i-\mu-UU\T(x_i-\mu)}^2
+\;=\; \tr S - \max_{U\T U=I_k}\tr(U\T S U).
+\end{equation}
+Đẳng thức đến từ $\norm{z-UU\T z}^2=\norm{z}^2-\norm{U\T z}^2$ (\cref{prop:B1}). Theo định lý Ky Fan, nghiệm là $U=V_k$, giá trị tối ưu của vế phải là $\sum_{i\le k}\lambda_i$. Như vậy có hai đường tính $V_k$:
+\begin{itemize}
+\item \textbf{PCAEig:} lập $S=\Xc\T\Xc/(n-1)$ rồi giải bài toán trị riêng đối xứng (\code{numpy.linalg.eigh}). Chi phí $O(nd^2+d^3)$.
+\item \textbf{PCASVD:} SVD rút gọn $\Xc=U\Sigma V\T$; khi đó $S=V\frac{\Sigma^2}{n-1}V\T$ nên $\lambda_i=\sigma_i^2/(n-1)$ và các thành phần chính là các cột của $V$. Chi phí $O(nd\min(n,d))$.
+\end{itemize}
+
+\paragraph{Độ ổn định số.} Vì $\kappa(\Xc\T\Xc)=\kappa(\Xc)^2$, việc lập $S$ khuếch đại sai số làm tròn: các trị riêng nhỏ cỡ $\varepsilon_{\text{máy}}\lambda_1\approx 2{,}2\times10^{-16}\lambda_1$ bị mất hoàn toàn. \Cref{fig:a1} xác nhận: sai số tương đối của $\lambda_{\min}$ khi dùng PCAEig tăng theo $\varepsilon_{\text{máy}}\kappa^2$, vượt 50\,\% tại $\kappa=10^8$ và mất hoàn toàn trị riêng nhỏ nhất khi $\kappa\gtrsim3\times10^8$, trong khi sai số của PCASVD nhỏ hơn khoảng 8 bậc độ lớn tại cùng $\kappa$. Vì thế toàn bộ Phần D dùng PCASVD.
+
+\paragraph{Quy ước dấu và chuẩn hóa.} Vector riêng chỉ xác định đến dấu $\pm$; chúng tôi quy ước phần tử có trị tuyệt đối lớn nhất của mỗi thành phần là dương, để hai cài đặt so sánh được với nhau. Tùy chọn \code{standardize=True} chia mỗi biến cho độ lệch chuẩn, tức PCA trên ma trận tương quan (bài C2). Số thành phần $k$ chọn theo số nguyên hoặc theo tỷ lệ phương sai tích lũy.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{a1_stability}
+\caption{Sai số tương đối của trị riêng nhỏ nhất theo số điều kiện $\kappa(\Xc)$ (trung vị 5 lần lặp, $n=300$, $d=8$, phổ cấp số nhân). Đường đứt: $\varepsilon_{\text{máy}}\kappa^2$.}\label{fig:a1}
+\end{figure}
+
+\subsection{A2. SVD ngẫu nhiên và PCA tăng dần}\label{sec:A2}
+
+\paragraph{SVD ngẫu nhiên.} Theo khung của Halko, Martinsson và Tropp~\cite{hmt2011}, ta tìm một cơ sở trực chuẩn $Q$ gần với miền giá trị của $A$, rồi phân rã ma trận nhỏ $Q\T A$ (\cref{alg:rsvd}). Lặp lũy thừa $q$ lần thay $A$ bằng $(AA\T)^qA$, có cùng vector kỳ dị nhưng giá trị kỳ dị là $\sigma_i^{2q+1}$; khoảng cách phổ được khuếch đại, nên sai số giảm mạnh khi phổ suy giảm chậm. Mỗi nửa bước đều được trực giao hóa lại bằng QR; nếu bỏ bước này, các cột của $Y$ hội tụ về cùng một hướng và thông tin về các giá trị kỳ dị nhỏ bị mất do làm tròn. Cận sai số kỳ vọng với $q=0$ (HMT, Định lý 10.6):
+\[
+\E\norm{A-QQ\T A}_2\le\Bigl(1+\tfrac{4\sqrt{k+p}}{p-1}\sqrt{\min(m,n)}\Bigr)\sigma_{k+1}.
+\]
+
+\begin{algorithm}[t]
+\caption{SVD ngẫu nhiên có lặp lũy thừa (\code{lowrank.rsvd.randomized\_svd})}\label{alg:rsvd}
+\KwIn{$A\in\R^{m\times n}$, hạng mục tiêu $k$, oversampling $p$ (mặc định 10), số lần lặp $q$ (mặc định 2)}
+\KwOut{$U_k,\ \Sigma_k,\ V_k\T$}
+Sinh $\Omega\in\R^{n\times(k+p)}$, $\Omega_{ij}\overset{\text{iid}}{\sim}\mathcal N(0,1)$\;
+$Q\leftarrow\operatorname{qr}(A\Omega)$\;
+\For{$j=1,\dots,q$}{$Q\leftarrow\operatorname{qr}(A\T Q)$;\ \ $Q\leftarrow\operatorname{qr}(AQ)$\;}
+$B\leftarrow Q\T A$ \tcp*{$(k+p)\times n$}
+$\tilde U\Sigma V\T\leftarrow\operatorname{svd}(B)$;\ \ $U\leftarrow Q\tilde U$\;
+\Return $k$ thành phần đầu\;
+\end{algorithm}
+
+\paragraph{PCA tăng dần cho dữ liệu dòng.} Theo Ross và cộng sự~\cite{ross2008}, mô hình lưu $(\mu_n, n, s, V)$, trong đó $s,V$ là $k$ giá trị kỳ dị và vector kỳ dị phải của dữ liệu cũ đã quy tâm. Khi có khối mới $B\in\R^{m\times d}$ với trung bình $\mu_B$, ta lấy SVD của
+\begin{equation}\label{eq:ipca}
+M=\begin{bmatrix}\diag(s)\,V\T\\ B-\mathbf 1\mu_B\T\\ \sqrt{\tfrac{nm}{n+m}}\,(\mu_n-\mu_B)\T\end{bmatrix},\qquad \mu_{n+m}=\frac{n\mu_n+m\mu_B}{n+m},
+\end{equation}
+và giữ $k$ thành phần đầu. Hàng cuối bù phần tán xạ do trung bình dịch chuyển: với hai nhóm dữ liệu, $\sum_{\text{gộp}}\!(x-\mu_{n+m})(x-\mu_{n+m})\T=\Xc^{(1)\top}\Xc^{(1)}+\Xc^{(2)\top}\Xc^{(2)}+\frac{nm}{n+m}(\mu_n-\mu_B)(\mu_n-\mu_B)\T$, và $M\T M$ đúng bằng vế phải khi $k$ đủ lớn. Do đó khi $k=d$ thuật toán cho \emph{đúng} PCA theo lô. Kiểm chứng số: \input{generated/a2_ipca}\ (sai số làm tròn). Hệ số quên $f<1$ (nhân hai khối đầu của $M$ với $\sqrt f$) giảm dần trọng số dữ liệu cũ; tính chất này được dùng ở \cref{sec:D-thao-luan} cho bài toán điều kiện vận hành trôi dần.
+
+\subsection{A3. PCA hàm nhân và bộ tự mã hóa tuyến tính}\label{sec:A3}
+
+\paragraph{PCA hàm nhân.} Với hàm nhân RBF $\kappa(x,y)=\exp(-\gamma\norm{x-y}^2)$ và ma trận Gram $K$, PCA trong không gian đặc trưng $\phi$ quy về bài toán trị riêng của ma trận đã quy tâm
+\[
+K_c=K-\mathbf 1_nK-K\mathbf 1_n+\mathbf 1_nK\mathbf 1_n,\qquad (\mathbf 1_n)_{ij}=1/n .
+\]
+Nếu $K_ca_j=\ell_ja_j$ với $\norm{a_j}=1$, thì vector $\sum_i\alpha_{ij}\phi_c(x_i)$ với $\alpha_j=a_j/\sqrt{\ell_j}$ có chuẩn đơn vị, và toạ độ chiếu của điểm mới $x$ là $t_j(x)=\tilde k_x\T\alpha_j$, trong đó $\tilde k_x$ là vector $[\kappa(x,x_i)]_i$ đã quy tâm bằng các trung bình của \emph{tập huấn luyện}. Điểm số bất thường là sai số tái tạo trong không gian đặc trưng $\norm{\phi_c(x)}^2-\sum_{j\le k}t_j(x)^2$, tính được chỉ qua hàm nhân: $\norm{\phi_c(x)}^2=\kappa(x,x)-\frac2n\sum_i\kappa(x,x_i)+\frac1{n^2}\sum_{i,j}K_{ij}$. Tham số $\gamma$ khởi đầu bằng heuristic trung vị $1/\operatorname{median}\norm{x_i-x_j}^2$.
+
+\paragraph{Bộ tự mã hóa tuyến tính.} Mô hình $\hat x=W_dW_e\T x$ với $W_e,W_d\in\R^{d\times k}$, mất mát $L=\frac1{2n}\norm{\Xc-\Xc W_eW_d\T}_F^2$. Đặt $Z=\Xc W_e$, $R=ZW_d\T-\Xc$. Vi phân $dL=\frac1n\tr\bigl(R\T dR\bigr)$ với $dR=\Xc\,dW_e\,W_d\T+Z\,dW_d\T$ cho
+\begin{equation}\label{eq:ae-grad}
+\nabla_{W_d}L=\tfrac1n R\T Z,\qquad \nabla_{W_e}L=\tfrac1n\Xc\T R\,W_d .
+\end{equation}
+Gradient được viết tay theo \eqref{eq:ae-grad} (không dùng vi phân tự động), bước học $0{,}5/\lambda_{\max}(\Xc\T\Xc/n)$, khởi tạo $\mathcal N(0,10^{-4})$. \Cref{prop:B3} cho thấy mọi cực tiểu toàn cục sinh ra đúng không gian con chính, nhưng $W_d$ chỉ xác định đến một phép biến đổi khả nghịch; vì vậy chúng tôi so sánh bằng \emph{góc chính} giữa $\spn(W_d)$ và $\spn(V_k)$. Sau $2\times10^4$ vòng lặp, góc chính lớn nhất bằng \AeAngle\ rad và khoảng cách tới giá trị mất mát tối ưu (theo Eckart--Young) là \AeGap\ (\cref{fig:a3}). Đường mất mát giảm theo từng bậc: quỹ đạo đi qua lân cận các điểm yên ngựa ứng với các tập con khác của vector riêng (\cref{rem:saddle}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{a3_linear_ae}
+\caption{Bộ tự mã hóa tuyến tính ($n=500$, $d=10$, $k=3$): khoảng cách tới mất mát tối ưu (trái) và góc chính lớn nhất với không gian con PCA (phải).}\label{fig:a3}
+\end{figure}
+
+\subsection{A4. Thống kê giám sát $T^2$, SPE và giới hạn kiểm soát}\label{sec:A4}
+
+Với mô hình PCA $(\mu,V_k,\lambda_{1..k})$ và quan sát $x$, đặt $t=V_k\T(x-\mu)$, $e=(I-V_kV_k\T)(x-\mu)$:
+\begin{equation}\label{eq:t2spe}
+T^2=\sum_{i=1}^k\frac{t_i^2}{\lambda_i},\qquad \SPE=\norm{e}^2=\sum_{i>k}t_i^2 .
+\end{equation}
+$T^2$ đo độ lệch \emph{trong} không gian con mô hình (biên độ bất thường của các mẫu tương quan đã biết); SPE đo phần \emph{ngoài} không gian con (cấu trúc tương quan mới). Các giới hạn kiểm soát ở mức ý nghĩa $\alpha$:
+\begin{itemize}
+\item \textbf{$T^2$, tham số đã biết:} $\chi^2_k(1-\alpha)$ (\cref{prop:B6}).
+\item \textbf{$T^2$, tham số ước lượng (Phase II):} với $n$ mẫu huấn luyện và quan sát mới độc lập, $\frac{k(n-1)(n+1)}{n(n-k)}F_{k,n-k}(1-\alpha)$~\cite{tracy1992}.
+\item \textbf{SPE, Jackson--Mudholkar~\cite{jackson1979}:} với $\theta_j=\sum_{i>k}\lambda_i^j$, $h_0=1-\frac{2\theta_1\theta_3}{3\theta_2^2}$,
+\[
+Q_\alpha=\theta_1\Bigl[\frac{z_{1-\alpha}\sqrt{2\theta_2h_0^2}}{\theta_1}+1+\frac{\theta_2h_0(h_0-1)}{\theta_1^2}\Bigr]^{1/h_0}.
+\]
+\item \textbf{SPE, xấp xỉ Box~\cite{box1954}:} $\SPE\approx g\chi^2_h$ với $g=\theta_2/\theta_1$, $h=\theta_1^2/\theta_2$ (khớp hai moment đầu).
+\item \textbf{Thực nghiệm:} phân vị $1-\alpha$ của thống kê trên dữ liệu \emph{kiểm định} bình thường. Không dùng tập huấn luyện vì ở đó SPE bị chệch thấp.
+\end{itemize}
+
+\Cref{tab:far} kiểm tra các giới hạn trên dữ liệu Gauss ($d=10$, $k=3$, 20 lần lặp, mỗi lần 20\,000 mẫu kiểm tra). Khi $n$ nhỏ, giới hạn $\chi^2$ cho tỷ lệ báo động giả gấp khoảng đôi mức danh nghĩa, còn giới hạn $F$ giữ đúng mức $\alpha$: đó là lý do Phần D dùng giới hạn $F$ khi so sánh với ngưỡng thực nghiệm. Khi $n$ lớn, mọi giới hạn hội tụ về $\alpha$. Ngoài ra, hàm \code{contributions()} trả về $e_j^2$ cho từng biến (tổng bằng SPE), còn \code{contributions\_t2()} phân rã $T^2$ theo cách phân rã đầy đủ (complete decomposition) của Alcala và Qin~\cite{alcala2011}: $c=\bigl(V_k\Lambda_k^{-1/2}V_k\T z\bigr)^{\circ 2}$ (bình phương từng phần tử), có tổng đúng bằng $T^2$ vì $V_k\T V_k=I_k$. Hai phân rã này chỉ ra đặc trưng (dải tần, bậc) gây báo động và được dùng trong giao diện giám sát.
+
+\begin{table}[t]\centering\small
+\caption{Tỷ lệ báo động giả thực nghiệm (\%, trung bình $\pm$ độ lệch chuẩn qua 20 lần lặp) của các giới hạn kiểm soát trên dữ liệu Gauss.}\label{tab:far}
+\input{generated/a4_far}
+\end{table}
+
+\subsection{Đối chiếu với thư viện chuẩn}\label{sec:A5}
+Mỗi thành phần tự cài đặt ở trên được kiểm thử tự động bằng cách đối chiếu với thư viện chuẩn (scikit-learn) hoặc với kết quả lý thuyết ở Phần B; \cref{tab:tests} liệt kê các kiểm thử và tiêu chí đạt.
+
+\begin{table}[h]\centering\small
+\caption{Các kiểm thử đối chiếu của Phần A (\code{tests/test\_vs\_sklearn.py}); tất cả đều đạt. Bộ kiểm thử còn gồm 16 kiểm thử cho luồng dữ liệu (đọc ZIP phyphox, nhập thư mục, quy tắc bậc dưới Nyquist, luật 3-trong-5) và giao diện web (\code{tests/test\_webapp.py}).}\label{tab:tests}
+\begin{tabular}{p{4.6cm}p{5.2cm}p{4.6cm}}
+\toprule
+Kiểm thử & So với & Tiêu chí đạt \\
+\midrule
+PCAEig, PCASVD & \code{sklearn} \code{PCA} & trị riêng rtol $10^{-8}$; thành phần $<10^{-6}$ \\
+Ổn định số & phổ $1,10^{-2},\dots,10^{-10}$ & SVD sai $<10^{-3}$; eigh sai $>10\,\%$ \\
+SVD ngẫu nhiên & SVD đầy đủ; \code{sklearn} \code{randomized\_svd} & $\sigma_{1..10}$ rtol $10^{-6}$ \\
+Lặp lũy thừa (B5) & cận $|\lambda_2/\lambda_1|^t\tan\angle_0$ & đúng ở cả 40 bước \\
+Lặp lũy thừa + giảm bậc & SVD đầy đủ & $\sigma_{1..3}$ rtol $10^{-6}$ \\
+PCA tăng dần & \code{sklearn} \code{IncrementalPCA}; PCA theo lô & $<10^{-6}$; trùng khi $k=d$ \\
+PCA hàm nhân & \code{sklearn} \code{KernelPCA} & trị riêng, toạ độ chiếu $<10^{-6}$ \\
+Tự mã hóa tuyến tính & không gian con PCA & góc chính $<10^{-3}$ rad \\
+Giới hạn $T^2$ ($F$), SPE (JM) & mức $\alpha=1\,\%$ & $|\text{FAR}-\alpha|<0{,}3\,\%$; KS với $\chi^2_k$ \\
+\bottomrule
+\end{tabular}
+\end{table}

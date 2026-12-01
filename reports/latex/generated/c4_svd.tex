@@ -1,0 +1,13 @@
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Phổ suy giảm nhanh, $\sigma_i=0{,}8^{\,i-1}$} & \multicolumn{2}{c}{Phổ suy giảm chậm, $\sigma_i=i^{-1/2}$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Phương pháp & thời gian (s) & $\|A-\hat A_k\|_2/\sigma_{k+1}$ & thời gian (s) & $\|A-\hat A_k\|_2/\sigma_{k+1}$ \\
+\midrule
+SVD đầy đủ & $1{,}61 \pm 0{,}37$ & $1{,}0000 \pm 0{,}0000$ & $1{,}99 \pm 0{,}52$ & $1{,}0000 \pm 0{,}0000$ \\
+rSVD, $q=0$ & $0{,}05 \pm 0{,}01$ & $1{,}0008 \pm 0{,}0009$ & $0{,}06 \pm 0{,}01$ & $2{,}0269 \pm 0{,}1326$ \\
+rSVD, $q=1$ & $0{,}07 \pm 0{,}01$ & $1{,}0000 \pm 0{,}0000$ & $0{,}11 \pm 0{,}04$ & $1{,}0979 \pm 0{,}0300$ \\
+rSVD, $q=2$ & $0{,}11 \pm 0{,}02$ & $1{,}0000 \pm 0{,}0000$ & $0{,}13 \pm 0{,}03$ & $1{,}0150 \pm 0{,}0075$ \\
+Lặp lũy thừa + giảm bậc & $6{,}64 \pm 0{,}62$ & $1{,}0000 \pm 0{,}0000$ & $39{,}13 \pm 5{,}45$ & $1{,}0000 \pm 0{,}0000$ \\
+\bottomrule
+\end{tabular}

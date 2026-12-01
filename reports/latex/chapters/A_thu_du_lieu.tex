@@ -1,0 +1,58 @@
+\section{Quy trình thu thập dữ liệu rung bằng điện thoại}\label{app:thu-du-lieu}
+
+Phụ lục này là quy trình nhóm lập trước khi ghi. Dữ liệu thực tế (\cref{sec:D-thiet-ke}): \PhN{} phiên ghi bằng một iPhone 11 trong hai buổi, tối 30/11 và sáng 01/12/2026, đủ kịch bản tối thiểu ở A.3. Thực tế khác kế hoạch ở hai điểm, và cả hai được phân tích ở \cref{sec:D-ket-qua}: (1) thứ tự các phiên không được xáo trộn, mỗi loại lỗi được ghi thành một khối liền; (2) tốc độ quay không được đo độc lập.
+
+\subsection*{A.1. Chuẩn bị}
+\begin{itemize}
+\item \textbf{Thiết bị:} 1 quạt điện gia dụng có lồng bảo vệ và 3 mức tốc độ (ghi hãng, mẫu, số cánh, công suất); 1 điện thoại (ghi hãng, mẫu, phiên bản hệ điều hành); dây rút nhựa, băng keo hai mặt cường lực; cân tiểu ly 0,1\,g; thước; vài miếng đất nặn hoặc băng dính chì làm khối lượng mất cân bằng; một miếng bìa cứng; tua vít.
+\item \textbf{Ứng dụng:} phyphox (miễn phí, Android/iOS, RWTH Aachen~\cite{phyphox}). Dùng thí nghiệm \emph{Acceleration with g} (gia tốc thô, gồm cả trọng lực).
+\item \textbf{Đo tần số lấy mẫu thực tế:} đặt điện thoại nằm yên, ghi 30\,s, xuất CSV, chạy \code{check\_and\_resample()} để xem $f_s$ ước lượng và hệ số biến thiên $\Delta t$. Bật chế độ máy bay, tắt tiết kiệm pin, giữ màn hình sáng. Nếu có hai điện thoại, chọn máy có $f_s$ cao và $\Delta t$ đều hơn, và dùng \emph{một} máy cho toàn bộ thí nghiệm.
+\item \textbf{Đo tốc độ quay (khuyến nghị):} quay video chuyển động chậm (240 hình/s) một cánh có dán vạch phản quang, hoặc dùng ứng dụng tachometer. Ghi rpm của 3 mức tốc độ để đối chiếu với $f_r$ ước lượng.
+\end{itemize}
+
+\subsection*{A.2. Gắn cảm biến}
+\begin{enumerate}
+\item Rút điện. Tháo ốp điện thoại. Gắn điện thoại lên \emph{thân motor} (không gắn lên lồng hay chân) bằng băng keo hai mặt, rồi siết thêm bằng dây rút.
+\item Đánh dấu vị trí bằng bút lông; chụp ảnh và ghi hướng các trục: trục nào song song với trục quay, trục nào thẳng đứng.
+\item Ở 2 phiên bình thường cho mỗi tốc độ: tháo ra rồi gắn lại theo dấu, để dữ liệu chứa cả biến thiên do cách gắn.
+\end{enumerate}
+
+\subsection*{A.3. Kịch bản ghi (tối thiểu 45 phiên)}
+\begin{center}\small
+\begin{tabular}{p{3.6cm}p{1.9cm}p{1.6cm}p{6.6cm}}
+\toprule
+Trạng thái & Số phiên mỗi tốc độ & Tổng (3 tốc độ) & Cách tạo \\
+\midrule
+Bình thường (\code{normal}) & 6 & 18 & -- \\
+Mất cân bằng (\code{imbalance}) & 3 & 9 & 0,5\,g và 1,0\,g đất nặn trên một cánh, ghi bán kính \\
+Lỏng chân đế (\code{loose}) & 3 & 9 & nới 1 vít đế 2 vòng (hoặc kê lệch một chân) \\
+Cọ xát (\code{rub}) & 3 & 9 & bìa cứng chạm nhẹ vào trục/vỏ motor từ ngoài lồng \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item Lập trước bảng thứ tự các phiên, xáo trộn ngẫu nhiên bằng \code{numpy} với hạt giống 0, in ra giấy; chia các phiên ra ít nhất 2 ngày.
+\item Mỗi phiên: (a) rút điện, thiết lập cấu hình; (b) cắm điện, bật tốc độ cần đo, chờ 10\,s cho ổn định; (c) bấm ghi trên phyphox (nên dùng tính năng truy cập từ xa của phyphox qua trình duyệt máy tính để khỏi chạm vào điện thoại); (d) ghi 150\,s; (e) dừng ghi, tắt quạt, rút điện; (f) xuất \emph{CSV (Comma, decimal point)}.
+\item Giữ nguyên tệp ZIP phyphox xuất ra và đặt tên \code{<trạng thái>\_muc<tốc độ>\_<lần>.zip}, với trạng thái là \code{binhthuong}, \code{matcanbang}, \code{longchande} hoặc \code{coxat} (ví dụ \code{coxat\_muc2\_3.zip}). Lệnh \code{python scripts/import\_phyphox.py <thư mục>} chép nguyên bản các tệp vào \code{data/raw/} và sinh \code{data/manifest.csv} (\code{file, session\_id, condition, speed, date, phone, notes}); mã phiên được cấp theo thời điểm bắt đầu ghi đọc từ \code{meta/time.csv}, cột \code{phone} lấy từ \code{meta/device.csv}. Bổ sung vào cột \code{notes} khối lượng, bán kính, số vòng nới vít, nhiệt độ phòng.
+\item Cuối mỗi buổi: tính mã băm SHA-256 của các tệp bằng lệnh \code{sha256sum}, lưu vào \code{data/SHA256SUMS}, và sao lưu toàn bộ thư mục \code{data/}.
+\end{enumerate}
+
+\subsection*{A.4. Danh mục an toàn (đọc to trước mỗi buổi)}
+\begin{itemize}
+\item[$\square$] Chỉ thay đổi cấu hình khi phích điện đã rút khỏi ổ cắm.
+\item[$\square$] Lồng bảo vệ lắp đủ, đã khóa; không tháo trong suốt thí nghiệm.
+\item[$\square$] Khối lượng mất cân bằng nhỏ hơn hoặc bằng 1\,g, dán chắc; kiểm tra bằng tay (khi đã rút điện) trước khi chạy.
+\item[$\square$] Vật cọ xát chỉ chạm từ \emph{ngoài} lồng, vào trục hoặc vỏ motor; không đưa vật vào vùng cánh.
+\item[$\square$] Quạt đặt trên mặt phẳng chắc chắn, cách mép bàn ít nhất 20\,cm; dây điện không vướng lối đi.
+\item[$\square$] Một thành viên chuyên giám sát, giữ quyền ngắt điện ngay lập tức; dừng thí nghiệm nếu có tiếng kêu bất thường, mùi khét hoặc rung mạnh.
+\end{itemize}
+
+\subsection*{A.5. Chạy phân tích}
+\begin{lstlisting}[language=bash]
+python scripts/import_phyphox.py D:\ML\DuLieuQuat   # nhap du lieu -> data/raw + data/manifest.csv
+python web_app.py             # tab "Du lieu dien thoai": kiem tra tung phien; tab "Chay": buoc Phan D
+python run_all.py             # hoac chay toan bo bang mot lenh
+\end{lstlisting}
+
+\subsection*{A.6. Dữ liệu công khai dùng để kiểm định ngoài}
+\code{bash scripts/get\_cwru.sh} tải bản \code{.npz} của bộ CWRU~\cite{srigas} (khoảng 630\,MB) từ GitHub vào \code{data/external/}; sau đó \code{make cwru} chạy toàn bộ \cref{sec:D-cwru}. Bản gốc dạng MATLAB có tại trang của CWRU~\cite{cwru}.

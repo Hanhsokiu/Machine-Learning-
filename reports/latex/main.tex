@@ -1,0 +1,31 @@
+% Bien dich: cd reports/latex && latexmk -xelatex main.tex   (hoac: make report o thu muc goc)
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+\input{generated/numbers}
+\input{generated/phone_numbers}
+
+% ====== THONG TIN NHOM: SUA O DAY ======
+\newcommand{\NhomSo}{06}
+\newcommand{\ThanhVienA}{Phan Danh Vương Quy -- 232631045}
+\newcommand{\ThanhVienB}{Nguyễn Tiến Hanh -- 232630996}
+\newcommand{\ThanhVienC}{Nguyễn Ngọc Hào -- 232630997}
+\newcommand{\RepoURL}{[đường dẫn kho Git]}
+% =======================================
+
+\begin{document}
+\input{chapters/00_titlepage}
+\tableofcontents
+\clearpage
+\input{chapters/01_gioithieu}
+\input{chapters/02_phanA}
+\input{chapters/03_phanB}
+\input{chapters/04_phanC}
+\input{chapters/05_phanD}
+\input{chapters/06_ketluan}
+\input{chapters/07_references}
+\appendix
+\input{chapters/A_thu_du_lieu}
+\input{chapters/B_datasheet_modelcard}
+\input{chapters/C_mo_phong_tai_lap}
+\input{chapters/D_khai_bao_ai}
+\end{document}

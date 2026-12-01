@@ -1,0 +1,9 @@
+Can JL cho eps=0.2: k >= 1595
+k=   10  ty so: TB=0.9888 SD=0.4458 [min,max]=[0.045,3.677]  ty le cap vuot eps: 0.6589   (ly thuyet SD ~ sqrt(2/k) = 0.4472)
+k=   50  ty so: TB=1.0095 SD=0.2067 [min,max]=[0.397,2.070]  ty le cap vuot eps: 0.3263   (ly thuyet SD ~ sqrt(2/k) = 0.2000)
+k=  100  ty so: TB=1.0016 SD=0.1415 [min,max]=[0.506,1.692]  ty le cap vuot eps: 0.1541   (ly thuyet SD ~ sqrt(2/k) = 0.1414)
+k=  250  ty so: TB=0.9964 SD=0.0899 [min,max]=[0.646,1.401]  ty le cap vuot eps: 0.0260   (ly thuyet SD ~ sqrt(2/k) = 0.0894)
+k=  500  ty so: TB=1.0023 SD=0.0630 [min,max]=[0.758,1.264]  ty le cap vuot eps: 0.0013   (ly thuyet SD ~ sqrt(2/k) = 0.0632)
+k= 1000  ty so: TB=0.9989 SD=0.0453 [min,max]=[0.844,1.192]  ty le cap vuot eps: 0.0000   (ly thuyet SD ~ sqrt(2/k) = 0.0447)
+k= 1595  ty so: TB=1.0014 SD=0.0357 [min,max]=[0.872,1.156]  ty le cap vuot eps: 0.0000   (ly thuyet SD ~ sqrt(2/k) = 0.0354)
+da luu reports/c3_jl.png

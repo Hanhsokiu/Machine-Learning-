@@ -1,0 +1,34 @@
+\section{Thẻ dữ liệu và thẻ mô hình}\label{app:datasheet}
+
+\subsection*{B.1. Thẻ dữ liệu (theo Gebru và cộng sự~\cite{gebru2021})}
+\begin{center}\small
+\begin{tabular}{p{3.4cm}p{11.4cm}}
+\toprule
+Mục đích & Đánh giá phương pháp phát hiện bất thường dựa trên PCA cho thiết bị quay, dùng cảm biến điện thoại. \\
+Người tạo, thời gian & Nhóm \NhomSo; ghi ngày 30/11/2026 (21:35--21:59, 6 phiên) và 01/12/2026 (10:00--12:37, 39 phiên). \\
+Thiết bị & Quạt bàn Senko B1616 (47\,W, 220\,V/50\,Hz, 3 cánh đường kính 39\,cm, 3 tốc độ~\cite{senkob1616}); iPhone 11 (\PhDevice, iOS \PhOS) gắn trên hộp mô tơ, phyphox \PhPhyphox, thí nghiệm \emph{Gia tốc có g}. \\
+Thành phần & \PhN{} phiên, \PhMin{} phút (\cref{tab:phone-data}): 18 \code{normal}, 9 \code{imbalance}, 9 \code{loose}, 9 \code{rub}, đều ở 3 mức tốc độ; mỗi phiên \PhDurMin--\PhDurMax\,s; thêm 1 bản ghi \PhNoiseDur\,s điện thoại nằm yên (nhiễu nền). \\
+Tần số lấy mẫu & \PhFs\,Hz ở mọi phiên; hệ số biến thiên $\Delta t$ tối đa \PhDtCv; \PhGaps{} khoảng hở; nhiễu nền RMS \PhNoise\,m/s². \\
+Quy trình & \Cref{app:thu-du-lieu}. Khác kế hoạch: mỗi loại lỗi ghi thành một khối liền (không xáo trộn); tốc độ quay thực trôi giữa các khối; điện thoại được gắn lại giữa các khối (\cref{sec:D-thiet-ke}). \\
+Tiền xử lý & Nội suy về lưới đều; bỏ 5\,s đầu/cuối; không loại phiên nào. Tệp gốc (ZIP phyphox) giữ nguyên trong \code{data/raw/}. \\
+Dữ liệu cá nhân & Không có. \\
+Sử dụng phù hợp & Nghiên cứu phương pháp giám sát không giám sát trên lỗi tần số thấp. \\
+Không phù hợp & Kết luận về độ tin cậy của thiết bị công nghiệp; lỗi ổ lăn (cần $f_s$ cỡ kHz, \cref{tab:cwrufs}). \\
+Phân phối & Giấy phép CC BY 4.0; tệp \code{data/SHA256SUMS}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{B.2. Thẻ mô hình (theo Mitchell và cộng sự~\cite{mitchell2019})}
+\begin{center}\small
+\begin{tabular}{p{3.4cm}p{11.4cm}}
+\toprule
+Mô hình & \code{StandardScaler} + \code{lowrank.PCASVD} ($k$: 90\,\% phương sai) + \code{PCAMonitor} (thống kê $\max(T^2/\mathrm{UCL},\SPE/\mathrm{UCL})$); ngưỡng thực nghiệm tại báo động giả 1\,\% trên tập kiểm định; luật cảnh báo 3-trong-5 cửa sổ. \\
+Đầu vào & Cửa sổ 2\,s gia tốc ba trục ở \PhFs\,Hz; đặc trưng dải tần (96 chiều; phương án bền hơn với đổi tốc độ: theo bậc, 28 chiều). \\
+Mục đích & Phát hiện sớm sai khác so với trạng thái bình thường của \emph{một} thiết bị đã có dữ liệu chuẩn. Không phân loại loại lỗi. \\
+Kết quả & Dữ liệu điện thoại (\cref{tab:phone-bands,tab:phone-speed}): AUC \PhAucMin--\PhAucMax; phát hiện tốt mất cân bằng, một phần cọ xát, gần như không phát hiện lỏng chân đế; báo động giả \PhFarMin--\PhFarMax\,\% số cửa sổ, cao hơn mục tiêu 1\,\%. CWRU (48\,kHz): AUC 1 (\cref{tab:cwru48}). \\
+Hạn chế & Ngưỡng không chuyển sang tốc độ/tải mới (\cref{tab:phone-speed,tab:cwrulolo}), cần hiệu chỉnh lại; nhạy với cách gắn cảm biến và với phiên bình thường bất thường trong tập kiểm định; chỉ kiểm tra trên một quạt, một điện thoại; không thấy lỗi tần số cao khi $f_s\le1$\,kHz. \\
+Rủi ro & Báo động giả gây dừng máy không cần thiết; bỏ sót khi lỗi phát triển chậm cùng lúc với việc cập nhật trực tuyến. Biện pháp: luật $k$-trong-$m$, chỉ cập nhật khi không có báo động, kết hợp ngưỡng tuyệt đối ISO 10816/20816. \\
+\bottomrule
+\end{tabular}
+\end{center}

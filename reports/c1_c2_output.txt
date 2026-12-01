@@ -1,0 +1,16 @@
+C1  S =
+ [[6.66666667 4.        ]
+ [4.         6.66666667]]
+    gia tri rieng: [10.66666667  2.66666667]  ty le giai thich: [0.8 0.2]
+    PC1: [0.70710678 0.70710678]
+    sai so tai tao ||X - X_1||_F^2 = 8.0  = sigma_2^2 = 8.000000000000002
+C2  PCA hiep phuong sai: ty le = [1. 0. 0.]
+    PC1 = [1.     0.0021 0.0097]
+C2  PCA tuong quan : ty le = [0.8065 0.1417 0.0518]
+    PC1 = [0.6079 0.5447 0.5778]
+    -> Khong chuan hoa, PC1 gan nhu chi la truc 'rpm' vi don vi do lon nhat;
+       sau chuan hoa, PC1 phan anh cau truc tuong quan chung cua ca ba bien.
+C2  (vong/giay) PCA hiep phuong sai: ty le = [0.913  0.0768 0.0101], PC1 = [0.832 0.107 0.545]
+C2  (vong/giay) PCA tuong quan : ty le = [0.8065 0.1417 0.0518], PC1 = [0.608 0.545 0.578]
+C2  ly thuyet: do lech chuan = [150.      0.424   1.803]  tuong quan = [0.707 0.832 0.588]
+    ty le (tuong quan) = [0.8077 0.143  0.0493]  PC1 = [0.608 0.542 0.58 ]

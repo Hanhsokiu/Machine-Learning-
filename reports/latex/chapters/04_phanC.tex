@@ -1,0 +1,77 @@
+\section{Phần C -- Bài tập và thực nghiệm kiểm chứng}\label{sec:C}
+
+Mọi số liệu trong phần này được sinh bởi \code{make partC} và \code{experiments/make\_figures.py}; hạt giống ngẫu nhiên cố định. Mỗi bài trình bày theo ba bước: thiết lập, kết quả, đối chiếu với lý thuyết ở Phần B.
+
+\subsection{C1. Tính tay PCA cho bốn điểm}\label{sec:C1}
+
+\emph{Quy tâm và ma trận hiệp phương sai.} Dữ liệu $(3,1),(1,3),(-3,-1),(-1,-3)$ có trung bình $(0,0)$, nên $\Xc=X$. Ta có $\sum x^2=\sum y^2=9+1+9+1=20$ và $\sum xy=3+3+3+3=12$. Với quy ước chia $n-1=3$:
+\[
+S=\frac13\begin{bmatrix}20&12\\12&20\end{bmatrix}=\begin{bmatrix}20/3&4\\4&20/3\end{bmatrix}.
+\]
+\emph{Trị riêng và vector riêng.} Phương trình đặc trưng $\det(S-\lambda I)=(\tfrac{20}3-\lambda)^2-16=0$ cho $\lambda=\tfrac{20}3\pm4$, tức $\lambda_1=\tfrac{32}3$, $\lambda_2=\tfrac83$. Với $\lambda_1$: $(S-\lambda_1I)q=\bigl[\begin{smallmatrix}-4&4\\4&-4\end{smallmatrix}\bigr]q=0$ cho $q\propto(1,1)$; với $\lambda_2$: $\bigl[\begin{smallmatrix}4&4\\4&4\end{smallmatrix}\bigr]q=0$ cho $q\propto(1,-1)$. Chuẩn hóa:
+\[
+q_1=\tfrac1{\sqrt2}(1,1),\qquad q_2=\tfrac1{\sqrt2}(1,-1).
+\]
+(Với quy ước chia $n=4$: $\lambda=8$ và $2$; các vector riêng không đổi.) Tỷ lệ phương sai giải thích: $\lambda_1/(\lambda_1+\lambda_2)=0{,}8$ và $0{,}2$, không phụ thuộc quy ước.
+
+\emph{Kiểm tra B1 bằng tham số hóa góc.} Với $u=(\cos\varphi,\sin\varphi)$: $u\T Su=\tfrac{20}3(\cos^2\varphi+\sin^2\varphi)+8\sin\varphi\cos\varphi=\tfrac{20}3+4\sin2\varphi$. Giá trị lớn nhất $\tfrac{32}3=\lambda_1$ đạt tại $\varphi=45^\circ$ (hướng $q_1$), nhỏ nhất $\tfrac83=\lambda_2$ tại $\varphi=-45^\circ$, đúng như \cref{prop:B1} và \cref{rem:lagrange} với $k=1$.
+
+\emph{Toạ độ chiếu và tái tạo.} Toạ độ trên thành phần thứ nhất $t_i=q_1\T x_i=(x_i+y_i)/\sqrt2=(2\sqrt2,\,2\sqrt2,\,-2\sqrt2,\,-2\sqrt2)$. Tái tạo với một thành phần $X_1=tq_1\T$ có các hàng $(2,2),(2,2),(-2,-2),(-2,-2)$; phần dư $X-X_1$ có các hàng $(1,-1),(-1,1),(-1,1),(1,-1)$, nằm dọc $q_2$. Do đó
+\[
+\norm{X-X_1}_F^2=4\cdot(1^2+1^2)=8 .
+\]
+\emph{SVD tính tay.} Vector kỳ dị phải là $v_i=q_i$, giá trị kỳ dị $\sigma_i=\sqrt{(n-1)\lambda_i}$: $\sigma_1=\sqrt{32}=4\sqrt2$, $\sigma_2=\sqrt8=2\sqrt2$; vector kỳ dị trái $u_i=Xv_i/\sigma_i$: $u_1=\tfrac12(1,1,-1,-1)$, $u_2=\tfrac12(1,-1,-1,1)$. Kiểm tra hàng đầu: $\sigma_1u_{1,1}v_1\T+\sigma_2u_{2,1}v_2\T=(2,2)+(1,-1)=(3,1)$. Sai số tái tạo $8=\sigma_2^2$ khớp định lý Eckart--Young--Mirsky (\cref{thm:B2}); phương sai chiếu $\sum_it_i^2/(n-1)=32/3=\lambda_1$ đạt cận Ky Fan (\cref{prop:B1}).
+
+\emph{$T^2$ và SPE cho hai điểm mới} ($k=1$, quy ước $n-1$). Điểm $(4,4)$: $t_1=4\sqrt2$, $T^2=t_1^2/\lambda_1=32/(32/3)=3$, $\SPE=0$: điểm nằm trên trục chính, xa hơn dữ liệu nhưng giữ đúng cấu trúc. Điểm $(2,-2)$: $t_1=0$ nên $T^2=0$, nhưng $\SPE=t_2^2=8$, gấp 4 lần SPE của mọi điểm huấn luyện (bằng 2): điểm phá vỡ tương quan dương giữa hai biến. Hai thống kê vì vậy bổ sung cho nhau, như ở A4 và Phần D. Ma trận $S$, trị riêng, vector riêng và sai số tái tạo được kiểm tra lại bằng \code{experiments/c1\_c2\_pca\_basics.py}.
+
+\subsection{C2. PCA trên ma trận hiệp phương sai và trên ma trận tương quan}
+
+\emph{Thiết lập.} Sinh $n=1000$ mẫu của ba biến có đơn vị khác nhau, mô phỏng đúng loại đặc trưng của Phần D: tốc độ quay $r\sim\mathcal N(1200,150^2)$ (vòng/phút); RMS gia tốc $a=0{,}002\,r+\epsilon_1$ (m/s$^2$), $\epsilon_1\sim\mathcal N(0;\,0{,}3^2)$; nhiệt độ $\tau=30+0{,}01\,r+\epsilon_2$ ($^\circ$C), $\epsilon_2\sim\mathcal N(0,1)$. Theo mô hình, phương sai ba biến là $22\,500$; $0{,}18$; $3{,}25$ và ma trận tương quan là
+\[
+R=\begin{bmatrix}1&0{,}707&0{,}832\\0{,}707&1&0{,}588\\0{,}832&0{,}588&1\end{bmatrix}.
+\]
+\emph{PCA trên hiệp phương sai.} Phương sai chênh nhau bốn bậc, nên thành phần thứ nhất gần như trùng trục tốc độ, $\approx(1;\,0{,}002;\,0{,}010)$ (đúng bằng hệ số góc của hai biến còn lại theo $r$), và giải thích gần 100\,\% phương sai. Kết quả này chỉ phản ánh đơn vị đo: chỉ cần đổi tốc độ sang vòng/giây (phương sai giảm 3600 lần), tỷ lệ phương sai giải thích đổi thành $91{,}3\,\%/7{,}7\,\%/1{,}0\,\%$ và thành phần thứ nhất thành $(0{,}832;\,0{,}107;\,0{,}545)$.
+
+\emph{PCA trên ma trận tương quan} (chuẩn hóa z-score rồi làm PCA). Tỷ lệ $80{,}7\,\%/14{,}2\,\%/5{,}2\,\%$, thành phần thứ nhất $\approx(0{,}61;\,0{,}54;\,0{,}58)$, tức hướng biến thiên chung của cả ba biến. Kết quả khớp phân rã riêng của $R$ lý thuyết ($80{,}8\,\%/14{,}3\,\%/4{,}9\,\%$, $(0{,}61;\,0{,}54;\,0{,}58)$) và giữ nguyên khi đổi vòng/phút sang vòng/giây, vì z-score triệt tiêu mọi phép nhân hằng số lên từng biến.
+
+\textbf{Hệ quả cho Phần D:} các đặc trưng rung trộn nhiều đơn vị (m/s$^2$, Hz, không thứ nguyên), nên luôn chuẩn hóa z-score bằng thống kê của tập huấn luyện trước khi làm PCA.
+
+\subsection{C3. Kiểm chứng bổ đề Johnson--Lindenstrauss}
+
+\emph{Thiết lập.} Sinh $n=1000$ điểm $x_i\sim\mathcal N(0,I)$ trong $\R^{10\,000}$; chiếu xuống $k$ chiều bằng ma trận Gauss chia $\sqrt k$ như \cref{thm:B4}; chọn ngẫu nhiên \JLnPairs\ trong $499.500$ cặp điểm và tính tỷ số méo $\rho=\norm{f(u)-f(v)}^2/\norm{u-v}^2$. Thử $k=25,100,400$ và $k=\JLkBound$ (cận B4 với $\varepsilon=0{,}2$). Theo bước 1 của chứng minh B4, với mỗi cặp cố định $\rho\sim\chi^2_k/k$, nên $\E\rho=1$, độ lệch chuẩn $\sqrt{2/k}$, và xác suất lệch tính đúng bằng
+\[
+\Pr\bigl[|\rho-1|>\varepsilon\bigr]=\Pr\bigl[\chi^2_k>(1+\varepsilon)k\bigr]+\Pr\bigl[\chi^2_k<(1-\varepsilon)k\bigr].
+\]
+\Cref{tab:c3} đặt cạnh nhau tỷ lệ cặp lệch thực nghiệm, xác suất đúng này và cận Chernoff cho một cặp ở bước 2--3, $2\exp\bigl(-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)\bigr)$.
+
+\begin{table}[h]\centering\small
+\caption{Phân phối tỷ số méo theo $k$ ($n=1000$, $D=10\,000$, $\varepsilon=0{,}2$). Ba cột cuối: tỷ lệ cặp có $|\rho-1|>\varepsilon$ đo được, xác suất theo $\chi^2_k$ và cận B4 cho một cặp.}\label{tab:c3}
+\input{generated/c3_jl}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\linewidth]{c3_jl}
+\caption{Mật độ thực nghiệm của tỷ số méo; vùng xám là $[1-\varepsilon,1+\varepsilon]$.}\label{fig:c3}
+\end{figure}
+
+\emph{Nhận xét.} (i) Trung bình gần 1 và độ lệch chuẩn khớp $\sqrt{2/k}$ đến ba chữ số thập phân, đúng phân phối $\chi^2_k/k$ của bước 1. (ii) Tỷ lệ cặp lệch thực nghiệm gần xác suất theo $\chi^2_k$ (ví dụ $0{,}45\,\%$ so với $0{,}49\,\%$ ở $k=400$); chênh lệch nhỏ vì mọi cặp dùng chung một ma trận chiếu nên không độc lập. (iii) Cận Chernoff đúng nhưng lỏng: ở $k=400$ cận là $6{,}2\,\%$ trong khi xác suất thật dưới $0{,}5\,\%$, còn ở $k=25$ cận lớn hơn 1 nên vô nghĩa. Vì vậy cận $k\ge\JLkBound$ là bảo thủ: ngay từ $k=400$ chỉ còn dưới $0{,}5\,\%$ cặp vượt $\varepsilon$. (iv) Kết quả không phụ thuộc số chiều gốc $D=10\,000$, chỉ phụ thuộc $k$, $\varepsilon$ và (qua cận hợp) $\ln n$.
+
+\subsection{C4. So sánh SVD đầy đủ, SVD ngẫu nhiên và lặp lũy thừa}
+
+\emph{Thiết lập.} Ma trận $A=U\diag(\sigma)V\T\in\R^{10^4\times10^3}$ với $U,V$ lấy từ phân rã QR của ma trận Gauss (cột trực chuẩn ngẫu nhiên) và hai phổ: suy giảm nhanh $\sigma_i=0{,}8^{\,i-1}$ và suy giảm chậm $\sigma_i=i^{-1/2}$; hạng mục tiêu $k=20$; 5 hạt giống. So sánh ba cách: SVD đầy đủ của LAPACK; SVD ngẫu nhiên (\cref{alg:rsvd}) với $p=10$ cột dư và $q\in\{0,1,2\}$; lặp lũy thừa có giảm bậc, tìm lần lượt 20 vector kỳ dị phải; mỗi bước tính $w=A\T(Av)$, chiếu bỏ các vector đã tìm rồi chuẩn hóa, dừng khi $\norm{v_{t+1}-v_t}<10^{-8}$ hoặc sau 300 bước. Sai số đo bằng chuẩn phổ và chia cho mức tối ưu $\sigma_{k+1}$ (\cref{cor:ey}), nên giá trị 1 là tối ưu. Thời gian đo trên CPU máy của nhóm.
+
+\begin{table}[h]\centering\small
+\caption{Thời gian và sai số (trung bình $\pm$ độ lệch chuẩn, 5 hạt giống, CPU).}\label{tab:c4}
+\input{generated/c4_svd}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{c4_svd}
+\caption{Đánh đổi thời gian--sai số; thanh lỗi là độ lệch chuẩn qua 5 hạt giống.}\label{fig:c4}
+\end{figure}
+
+\textbf{Phân tích.} (i) \emph{Thời gian.} SVD ngẫu nhiên nhanh hơn SVD đầy đủ khoảng 34 lần ở cả hai phổ. Chi phí chính của nó là vài phép nhân $A\Omega$ cỡ $O(mn(k+p))$, so với $O(mn^2)$ của SVD đầy đủ; tỷ số $n/(k+p)=1000/30\approx33$ cùng bậc với tỷ số đo được.
+
+(ii) \emph{Sai số của SVD ngẫu nhiên.} Với phổ nhanh, $q=0$ đã gần tối ưu (1,0008). Với phổ chậm, $q=0$ cho sai số khoảng gấp đôi tối ưu (2,03): phần đuôi $\sum_{i>k}\sigma_i^2$ lớn làm nhiễu ước lượng miền giá trị. Cận HMT ở A2 cho hệ số $1+\frac{4\sqrt{30}}{9}\sqrt{1000}\approx78$ khi $q=0$; với $q$ vòng lặp hệ số này được lấy căn bậc $2q+1$, còn khoảng $4{,}3$ và $2{,}4$ khi $q=1,2$. Sai số đo được ($2{,}03$; $1{,}10$; $1{,}015$) nằm dưới cận và giảm theo đúng xu hướng đó. Lý do theo B5: lặp $q$ lần nâng tỷ số $\sigma_{k+1}/\sigma_k$ lên lũy thừa $2q+1$; với phổ chậm tỷ số này là $\sqrt{20/21}\approx0{,}976$ và chỉ giảm còn $0{,}929$; $0{,}885$, còn với phổ nhanh nó là $0{,}8$ rồi $0{,}51$; $0{,}33$. Vì vậy phổ chậm mới cần $q=1$--$2$.
+
+(iii) \emph{Lặp lũy thừa có giảm bậc} chính xác nhưng chậm nhất. Lặp trên $A\T A$ có tỷ số mỗi bước $(\sigma_{i+1}/\sigma_i)^2$, nên theo B5, để giảm $\tan\angle$ đi $10^8$ lần cần $\ln10^8/\ln(\sigma_i^2/\sigma_{i+1}^2)$ bước: khoảng 41 bước cho mọi $i$ với phổ nhanh; với phổ chậm là 27 bước ở $i=1$ nhưng khoảng 378 bước ở $i=20$. Điều này giải thích vì sao thời gian trên phổ chậm gấp khoảng 6 lần phổ nhanh ($39{,}1$\,s so với $6{,}6$\,s).
+
+\textbf{Hệ quả:} khi số đặc trưng lớn (ví dụ phổ FFT đầy đủ), nên dùng SVD ngẫu nhiên với $q=2$; với khoảng 100 đặc trưng như Phần D, SVD đầy đủ là đủ nhanh.

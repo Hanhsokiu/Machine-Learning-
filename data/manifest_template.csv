@@ -1,0 +1,6 @@
+file,session_id,condition,speed,date,phone,notes
+data/raw/s001_normal_v1.csv,s001,normal,1,2026-11-25,A,lan 1; dien thoai dan bang keo 2 mat tai than motor
+data/raw/s002_normal_v2.csv,s002,normal,2,2026-11-25,A,
+data/raw/s003_imbalance_v1.csv,s003,imbalance,1,2026-11-25,A,1.0 g dat nan tren canh so 2 cach truc 6 cm
+data/raw/s004_loose_v2.csv,s004,loose,2,2026-11-26,A,noi 1 trong 4 vit chan de 2 vong
+data/raw/s005_rub_v3.csv,s005,rub,3,2026-11-26,A,mieng giay cung cham nhe mep canh ben NGOAI long bao ve

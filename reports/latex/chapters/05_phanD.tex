@@ -1,0 +1,170 @@
+\section{Phần D -- Ứng dụng: phát hiện bất thường thiết bị quay từ tín hiệu rung}\label{sec:D}
+
+
+\subsection{Bài toán và giả thuyết}
+Cho một thiết bị quay đã có dữ liệu rung ở trạng thái bình thường. Mục tiêu là phát hiện khi thiết bị chuyển sang trạng thái bất thường, với tỷ lệ báo động giả được kiểm soát (mục tiêu 1\,\% mỗi cửa sổ). Giả thuyết làm việc: đặc trưng rung ở trạng thái bình thường nằm gần một không gian con chiều thấp, và mỗi loại lỗi cơ khí làm dữ liệu lệch khỏi không gian đó theo một cách giải thích được về mặt vật lý.
+\begin{itemize}
+\item \textbf{Mất cân bằng:} lực ly tâm $m r\omega^2$ quay cùng rôto làm tăng thành phần $1\times f_r$ trên hai trục hướng kính.
+\item \textbf{Lỏng chân đế:} va đập theo chu kỳ sinh ra nhiều hài $2\times,3\times,\dots$ và hài bậc nửa $0{,}5\times$, chủ yếu theo phương thẳng đứng.
+\item \textbf{Cọ xát:} xung ngắn mỗi vòng quay; năng lượng dải rộng và độ nhọn (kurtosis) tăng.
+\end{itemize}
+
+\subsection{Thí nghiệm và dữ liệu thu được}\label{sec:D-thiet-ke}
+\textbf{Thiết bị và cảm biến.} Quạt bàn Senko B1616 có lồng bảo vệ. Theo thông số do nhà bán lẻ công bố~\cite{senkob1616}: công suất 47\,W, điện áp 220\,V/50\,Hz, 3 cánh nhựa hình tai voi đường kính 39\,cm, 3 tốc độ chọn bằng nút nhấn trên đế, lưu lượng gió 64,1\,m³/phút, kích thước $45\times32\times54$\,cm, khối lượng 3,3\,kg. Số cánh khớp với đỉnh tần số qua cánh $3f_r$ trên phổ đo được. Nhà sản xuất không công bố tốc độ quay, nên $f_r$ trong báo cáo là giá trị ước lượng từ tín hiệu. Cảm biến là gia tốc kế của điện thoại \PhDevice{} (iPhone 11, iOS \PhOS), gắn trên hộp mô tơ của quạt (\cref{fig:phone-mount}), ghi bằng phyphox \PhPhyphox{} với thí nghiệm \emph{Gia tốc có g} (\emph{Acceleration with g}). Mỗi phiên được xuất thành một tệp ZIP gồm \code{Raw Data.csv} và thư mục \code{meta/} chứa thông tin thiết bị và thời điểm bắt đầu ghi; dự án đọc trực tiếp tệp ZIP gốc, không chuyển đổi tay.
+
+\begin{figure}[h]\centering
+% Anh tu dong hien khi co tep reports/figures/anh_gan_dien_thoai.jpg (hoac .png)
+\IfFileExists{../figures/anh_gan_dien_thoai.jpg}{\includegraphics[width=0.5\linewidth,height=6cm,keepaspectratio]{anh_gan_dien_thoai.jpg}}{%
+\IfFileExists{../figures/anh_gan_dien_thoai.png}{\includegraphics[width=0.5\linewidth,height=6cm,keepaspectratio]{anh_gan_dien_thoai.png}}{%
+\fbox{\parbox[c][3cm][c]{0.5\linewidth}{\centering\small [Ảnh vị trí gắn điện thoại:\\ tệp \code{reports/figures/anh\_gan\_dien\_thoai.jpg}]}}}}
+\caption{Vị trí gắn điện thoại trên hộp mô tơ của quạt bàn Senko B1616.}\label{fig:phone-mount}
+\end{figure}
+
+\textbf{An toàn.} Mọi thay đổi cấu hình chỉ thực hiện khi đã rút phích điện; lồng bảo vệ luôn giữ nguyên; không đưa tay hoặc vật dụng vào vùng cánh quay khi thiết bị hoạt động.
+
+\textbf{Dữ liệu.} \PhN{} phiên, tổng \PhMin{} phút (\cref{tab:phone-data}): 6 phiên bình thường và 3 phiên mỗi loại lỗi ở mỗi mức tốc độ, đúng kịch bản tối thiểu ở \cref{app:thu-du-lieu}. Mỗi phiên dài \PhDurMin--\PhDurMax\,s. Mọi phiên có tần số lấy mẫu \PhFs\,Hz, rất đều (hệ số biến thiên của $\Delta t$ tối đa \PhDtCv) và có \PhGaps{} khoảng hở. Một bản ghi \PhNoiseDur\,s khi điện thoại nằm yên, không có quạt (tệp \code{iphone11.zip}), cho mức nhiễu nền RMS \PhNoise\,m/s², nhỏ hơn mức rung bình thường khoảng \PhNoiseRatio{} lần.
+
+\begin{table}[h]\centering\small
+\caption{Dữ liệu điện thoại theo trạng thái và mức tốc độ. $f_r$: tần số quay ước lượng (trung vị qua các cửa sổ 2\,s của phiên); RMS: độ lớn của gia tốc đã bỏ thành phần trung bình, sau khi bỏ 5\,s đầu và cuối.}\label{tab:phone-data}
+\input{generated/phone_data}
+\end{table}
+
+\paragraph{Ba đặc điểm của dữ liệu cần biết trước khi mô hình hóa.}
+\begin{enumerate}
+\item \textbf{Tốc độ quay trôi theo thời gian, và mỗi loại lỗi được ghi thành một khối liền.} Các phiên được ghi trong hai buổi: 6 phiên tối 30/11 (bình thường và lỏng chân đế, lần 1 ở 3 mức tốc độ) và 39 phiên ngày 01/12 từ 10:00 đến 12:37. Trong buổi thứ hai, toàn bộ phiên mất cân bằng được ghi liền nhau (11:28--11:57), sau đó đến toàn bộ phiên cọ xát (12:10--12:37). Cùng một mức tốc độ nhưng $f_r$ khác nhau rõ giữa các khối (\cref{fig:phone-overview}, trái). Ở mức 1, $f_r$ là 11,25\,Hz ở phiên s001 (tối 30/11) và 14,3--14,8\,Hz ở các phiên bình thường sáng 01/12, nhưng 16,5--16,7\,Hz ở khối mất cân bằng và 16,9--17,3\,Hz ở khối cọ xát. Ở mức 3, hai khối lỗi này quay 20,0--20,3\,Hz, cao hơn mọi phiên bình thường (tối đa 18,8\,Hz). Một nguyên nhân có thể là điện áp lưới thay đổi theo giờ, vì tốc độ động cơ quạt gia dụng nhạy với điện áp, nhất là ở mức thấp; dữ liệu không đủ để khẳng định. Hệ quả: một bộ phát hiện có thể ``phát hiện lỗi'' chỉ nhờ nhận ra một tốc độ lạ. Chúng tôi định lượng rủi ro này bằng một bộ đối chứng chỉ dùng $f_r$ (\cref{sec:D-giao-thuc}).
+\item \textbf{Cách gắn điện thoại thay đổi giữa các khối.} Góc giữa trục $z$ của điện thoại và phương trọng lực (tính từ thành phần trung bình) là 7,5--12,3$^\circ$ ở các khối khác, nhưng chỉ 2,3--2,7$^\circ$ ở toàn bộ khối mất cân bằng, nghĩa là điện thoại đã được gắn lại. Trong các phiên s009--s016, góc tăng dần từ 9,9$^\circ$ lên 11,7$^\circ$ rồi về 7,5$^\circ$ ở s017: cảm biến xê dịch dần, sau đó được gắn lại. Vì vậy, cách rung phân bố giữa ba trục thay đổi theo khối; kênh $|a|$ ít phụ thuộc hướng gắn hơn.
+\item \textbf{Chồng phổ.} Ở $f_s=\PhFs$\,Hz, tần số Nyquist chỉ là 50\,Hz, trong khi tần số qua cánh $3f_r$ lên tới 56--61\,Hz ở mức 3. Gia tốc kế không lọc hết các thành phần trên Nyquist, nên phổ có đỉnh tại $|kf_r-f_s|$ với $k=3,4,5$. Ví dụ, $f_r=18{,}76$\,Hz cho các đỉnh tại 43,7; 25,0 và 6,2\,Hz (\cref{fig:phone-spectra}). Do đó năng lượng ở các dải trên khoảng 20\,Hz trộn lẫn hài thật và hài bị gập, và đặc trưng theo bậc chỉ dùng được các bậc $\le 2$ (\cref{sec:D-xu-ly}).
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{phone_overview}
+\caption{Trái: tần số quay của từng phiên theo thứ tự ghi (nền xám: buổi tối 30/11); màu là trạng thái, hình là mức tốc độ. Phải: mức rung RMS theo $f_r$ (thang log).}\label{fig:phone-overview}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.88\linewidth]{phone_spectra}
+\caption{Phổ công suất trung vị của các phiên có cùng $f_r\approx\PhMatchedHz$\,Hz: bình thường (mức 3), mất cân bằng và cọ xát (mức 2), lỏng chân đế (mức 3). Vạch chấm: $f_r$, $2f_r$. Vạch đứt: hài $3\times$--$5\times$ bị chồng phổ về dưới $f_s/2$.}\label{fig:phone-spectra}
+\end{figure}
+
+\subsection{Quy trình xử lý}\label{sec:D-xu-ly}
+\begin{figure}[h]\centering\small
+\begin{tikzpicture}[node distance=3.5mm and 4mm, box/.style={draw,rounded corners,fill=blue!4,align=center,minimum height=9mm,text width=2.25cm,font=\footnotesize}, >=Stealth]
+\node[box](a){ZIP/CSV phyphox\\(hoặc CWRU)};
+\node[box,right=of a](b){Kiểm tra $\Delta t$,\\nội suy lưới đều};
+\node[box,right=of b](c){Bỏ 5\,s đầu/cuối;\\cửa sổ 2\,s, 50\,\%};
+\node[box,right=of c](d){Đặc trưng: dải tần\\hoặc theo bậc};
+\node[box,below=of d](e){Chuẩn hóa z\\(chỉ tập huấn luyện)};
+\node[box,left=of e,fill=green!6](f){PCASVD (Phần A)\\$k$: 90\,\% phương sai};
+\node[box,left=of f,fill=green!6](g){$T^2$, SPE;\\ngưỡng tập kiểm định};
+\node[box,left=of g](h){Luật 3-trong-5\\$\to$ báo động};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);\draw[->](f)--(g);\draw[->](g)--(h);
+\end{tikzpicture}
+\caption{Quy trình Phần D. Ô xanh lá dùng trực tiếp cài đặt của Phần A (\code{PCASVD}, \code{PCAMonitor}).}\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Tiền xử lý.} Điện thoại lấy mẫu theo sự kiện nên $\Delta t$ có thể không đều. Chúng tôi ước lượng $f_s=1/\operatorname{median}(\Delta t)$, báo cáo hệ số biến thiên của $\Delta t$ và số khoảng hở lớn hơn $5\operatorname{median}(\Delta t)$, rồi nội suy tuyến tính về lưới đều. Mọi phiên được đưa về cùng một $f_s$ (có lọc chống chồng phổ nếu phải hạ tần số). Với điện thoại Android, từ Android 12 ứng dụng không có quyền \code{HIGH\_SAMPLING\_RATE\_SENSORS} bị giới hạn ở 200\,Hz~\cite{android12}; iPhone 11 của nhóm ghi được \PhFs\,Hz.
+
+\paragraph{Hai bộ đặc trưng.} Tính trên mỗi cửa sổ 2\,s, cho các kênh $x,y,z,|a|$ (thành phần trung bình, gồm cả trọng lực, bị loại):
+\begin{enumerate}
+\item \textbf{Dải tần} (96 chiều): RMS, độ lệch chuẩn, đỉnh--đỉnh, độ nhọn, hệ số đỉnh, hệ số hình dạng; $\log(1+\text{năng lượng})$ của 16 dải đều trên 1--50\,Hz (mỗi dải khoảng 3\,Hz) của phổ FFT với cửa sổ Hann; tần số đỉnh; trọng tâm phổ.
+\item \textbf{Theo bậc} (28 chiều): ước lượng $f_r$ của từng cửa sổ bằng đỉnh phổ (đệm 0 gấp 8 lần) trong dải 8--22\,Hz; biên độ \emph{tương đối} (chia cho năng lượng toàn cửa sổ) tại các bậc $0{,}5;1;1{,}5;2\times f_r$; năng lượng ngoài các bậc; độ nhọn; hệ số đỉnh. Chỉ giữ bậc $k$ thỏa $(k+0{,}15)\cdot 22\,\text{Hz}<f_s/2$, để không bậc nào vượt Nyquist ở tốc độ cao nhất. Bản thân $f_r$ \emph{không} được dùng làm đặc trưng, vì một giá trị $f_r$ chưa gặp khi huấn luyện tự nó đã gây báo động.
+\end{enumerate}
+
+\subsection{Giao thức đánh giá chống rò rỉ}\label{sec:D-giao-thuc}
+\begin{enumerate}
+\item \textbf{Chia theo phiên:} \code{GroupKFold}(5) trên mã phiên. Các cửa sổ chồng lấp của cùng một bản ghi gần như trùng nhau; nếu chia theo cửa sổ, tập kiểm tra chứa ``bản sao'' của tập huấn luyện và kết quả bị thổi phồng.
+\item \textbf{Chỉ học trạng thái bình thường:} mô hình và bộ chuẩn hóa chỉ khớp trên cửa sổ bình thường của các phiên huấn luyện.
+\item \textbf{Ngưỡng trên tập kiểm định:} khoảng 20\,\% số phiên huấn luyện được tách làm tập kiểm định; ngưỡng là phân vị 99\,\% của điểm số trên các phiên bình thường của tập này. $k$ chọn theo quy tắc 90\,\% phương sai. Không siêu tham số nào được chọn bằng tập kiểm tra.
+\item \textbf{Lặp lại:} 5 hạt giống $\times$ 5 phần gập; báo cáo trung bình $\pm$ độ lệch chuẩn giữa các lần chạy.
+\item \textbf{Chỉ số:} AUC, tỷ lệ phát hiện và báo động giả tính trên cửa sổ; tỷ lệ \emph{phiên} bình thường có ít nhất một cảnh báo theo luật 3-trong-5 cửa sổ liên tiếp; tỷ lệ phát hiện theo loại lỗi.
+\item \textbf{Đối chứng tốc độ:} bộ phát hiện $k$-NN ($k=5$) chỉ dùng $f_r$ của cửa sổ, chạy cùng giao thức. Cột ``Lỗi cùng $f_r$'' là tỷ lệ phát hiện trên các phiên lỗi có $f_r$ cách một phiên bình thường trong tập huấn luyện không quá 0,3\,Hz, tức các phiên mà tốc độ không giúp phân biệt.
+\item \textbf{Độ bền theo tốc độ:} bỏ-một-tốc-độ (huấn luyện ở 2 mức, kiểm tra ở mức thứ 3), với ngưỡng từ các mức cũ, và với ngưỡng hiệu chỉnh lại trên một phiên bình thường của mức mới (phiên này không nằm trong tập kiểm tra; mô hình giữ nguyên, như thí nghiệm CWRU ở \cref{tab:cwrulolo}).
+\item \textbf{Độ trễ phát hiện:} quy tắc an toàn không cho phép tạo lỗi khi máy đang chạy, nên mỗi phiên lỗi được ghép sau các cửa sổ bình thường để tạo điểm đổi trạng thái; độ trễ là thời gian từ điểm đó đến cảnh báo 3-trong-5 đầu tiên.
+\item \textbf{So sánh:} PCA $T^2$, SPE và kết hợp $\max(T^2/\mathrm{UCL}_{T^2},\SPE/\mathrm{UCL}_{\SPE})$ (cài đặt Phần A); PCA hàm nhân (Phần A); bộ tự mã hóa MLP, SVM một lớp, rừng cô lập (scikit-learn).
+\end{enumerate}
+
+\subsection{Kết quả trên dữ liệu điện thoại}\label{sec:D-ket-qua}
+\begin{table}[h]\centering\small
+\caption{Chia theo phiên, đặc trưng dải tần (trung bình $\pm$ độ lệch chuẩn, 5 hạt giống $\times$ 5 phần gập; đơn vị \% trừ AUC). ``Phát hiện'', ``Báo giả'': theo cửa sổ, tại ngưỡng đặt cho báo động giả 1\,\% trên tập kiểm định. ``Phiên BT bị báo'': tỷ lệ phiên bình thường có cảnh báo 3-trong-5.}\label{tab:phone-bands}
+\input{generated/phone_bands_session}
+\end{table}
+\begin{table}[h]\centering\small
+\caption{Chia theo phiên, đặc trưng theo bậc (cùng quy ước với \cref{tab:phone-bands}).}\label{tab:phone-orders}
+\input{generated/phone_orders_session}
+\end{table}
+
+\paragraph{Tổng quan.} Với đặc trưng dải tần (\cref{tab:phone-bands}), bảy phương pháp có AUC \PhAucMin--\PhAucMax{} và chênh lệch giữa chúng nhỏ hơn độ lệch chuẩn giữa các lần chạy: trên dữ liệu này không phương pháp nào tốt hơn rõ rệt. Báo động giả theo cửa sổ là \PhFarMin--\PhFarMax\,\%, cao hơn nhiều so với mục tiêu 1\,\%, và \PhFsMin--\PhFsMax\,\% số phiên bình thường trong tập kiểm tra có ít nhất một cảnh báo. Đặc trưng theo bậc cho AUC thấp hơn (\PhAucOrdMin--\PhAucOrdMax, \cref{tab:phone-orders}). Với các phiên lỗi được phát hiện, độ trễ trung vị là 3--5\,s, trong đó 3\,s là mức tối thiểu của luật 3-trong-5 với bước 1\,s. Như vậy, khi lỗi được phát hiện thì cảnh báo đến gần như ngay; điểm yếu là nhiều lỗi không được phát hiện.
+
+\paragraph{Theo loại lỗi.} Mất cân bằng được phát hiện tốt (rừng cô lập \PhImbIf\,\%, PCA $T^2$ \PhImbT\,\% số cửa sổ). Ở cùng $f_r\approx\PhMatchedHz$\,Hz, mức rung RMS của mất cân bằng gấp \PhImbRatio{} lần bình thường, của cọ xát gấp \PhRubRatio{} lần, còn của lỏng chân đế chỉ gấp \PhLooseRatio{} lần. Lỏng chân đế vì thế gần như không phát hiện được: ở vị trí gắn này, cách tạo lỗi này không làm rung đo được thay đổi. Hai phiên lỏng chân đế bị báo động ổn định (s004, s007, $f_r$ 13,25 và 12,94\,Hz) cách phiên bình thường gần nhất hơn 1\,Hz, và bộ đối chứng chỉ dùng $f_r$ cũng báo động mạnh ở hai phiên này (\cref{fig:phone-alarms}). Ở hai phiên đó, các bộ phát hiện nhiều khả năng đã phát hiện \emph{tốc độ lạ}, không phải lỗi.
+
+\paragraph{Yếu tố gây nhiễu tốc độ.} Bộ đối chứng chỉ biết $f_r$ đạt AUC \PhAucFr, nên một phần đáng kể của ``khả năng phát hiện'' tính trên toàn tập có thể đến từ việc phiên lỗi chạy ở tốc độ khác. Tuy vậy, trên các phiên lỗi có $f_r$ trùng với một phiên bình thường trong tập huấn luyện, PCA $T^2$+SPE vẫn phát hiện \PhMatchedComb\,\% số cửa sổ, còn bộ đối chứng chỉ \PhMatchedFr\,\% (cột ``Lỗi cùng $f_r$''). Kết hợp với tỷ lệ RMS ở trên: mất cân bằng và cọ xát được phát hiện nhờ thay đổi thật của rung, còn con số tổng hợp của lỏng chân đế bị thổi phồng bởi tốc độ.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{phone_alarms_bands}
+\caption{Tỷ lệ cửa sổ vượt ngưỡng của từng phiên khi nằm trong tập kiểm tra (đặc trưng dải tần, trung bình qua 5 hạt giống). Cột là phiên, nhóm theo trạng thái rồi theo mức tốc độ; dòng cuối là bộ đối chứng chỉ dùng $f_r$.}\label{fig:phone-alarms}
+\end{figure}
+
+\paragraph{Vì sao báo động giả cao.} \Cref{fig:phone-alarms} cho thấy báo động giả tập trung ở hai phiên bình thường. Phiên s001 là phiên đầu tiên (tối 30/11), có $f_r=11{,}25$\,Hz và RMS thấp hơn khoảng 3,6 lần các phiên bình thường cùng mức. Phiên s014 là phiên đầu tiên sau khi chuyển sang mức 2, có RMS cao hơn khoảng 1,3 lần các phiên cùng mức. Hai phiên này còn làm ngưỡng mất ổn định. Trong \PhFoldsN{} lần chia, mỗi khi s014 rơi vào tập kiểm định (\PhThrSFourteenN{} lần), ngưỡng của PCA $T^2$+SPE tăng trung vị \PhThrSFourteen{} lần; lần s001 rơi vào tập kiểm định, ngưỡng tăng \PhThrSOne{} lần. Ở \PhBadN{} lần chia đó, tỷ lệ phát hiện có trung vị \PhBadDrMed\,\% (cao nhất \PhBadDrMax\,\%), so với \PhOkDrMed\,\% ở các lần chia còn lại. Vì vậy một phiên lỗi thường được phát hiện hoàn toàn ở một số lần chia và bị bỏ sót hoàn toàn ở các lần khác (các ô màu trung gian trong \cref{fig:phone-alarms}). Với 18 phiên bình thường, đây là đánh đổi không tránh được: nếu coi các phiên ``lạ'' là bình thường thì ngưỡng phình to; nếu không thì chúng thành báo động giả. Cách khắc phục là thu thêm dữ liệu bình thường bao phủ các điều kiện vận hành, không phải đổi thuật toán.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.88\linewidth]{phone_monitor}
+\caption{Biểu đồ giám sát $T^2$/SPE (thang log, đặc trưng dải tần, $k=\PhMonK$) trên bốn phiên ghép nối có cùng $f_r\approx18{,}7$\,Hz. Mô hình khớp trên các phiên bình thường còn lại; ngưỡng (nét đứt) đặt trên phiên bình thường ghi gần nhất ở mỗi mức tốc độ (\PhMonVal).}\label{fig:phone-monitor}
+\end{figure}
+
+\paragraph{$T^2$, SPE và phân rã đóng góp.} Trên \cref{fig:phone-monitor}, phiên bình thường vượt ngưỡng $T^2$ ở \PhMonNormFrac\,\% số cửa sổ. Mất cân bằng đẩy cả hai thống kê lên rất xa (trung vị $T^2$ gấp \PhMonImbT{} lần ngưỡng). Cọ xát chủ yếu đẩy SPE (trung vị gấp \PhMonRubSpe{} lần ngưỡng, so với \PhMonRubT{} lần với $T^2$), đúng với dự đoán rằng cọ xát tạo cấu trúc mới nằm ngoài không gian con. Lỏng chân đế nằm dưới ngưỡng (\PhMonLooseFrac\,\% cửa sổ vượt). Phân rã đóng góp $T^2$~\cite{alcala2011} của cửa sổ tệ nhất ở phiên mất cân bằng chỉ vào dải 35--38\,Hz (bậc $2f_r$) của kênh $|a|$ và trục $z$ (gần thẳng đứng), chứ không phải bậc $1\times$. Biên độ bậc $1\times$ vốn biến thiên mạnh theo tốc độ trong dữ liệu bình thường, nên hướng của nó nằm trong không gian con chính. Ngược lại, rung thẳng đứng ở $2f_r$ gần như không có ở trạng thái bình thường và tăng hơn một bậc độ lớn khi mất cân bằng. Kênh $|a|$ còn khuếch đại hiệu ứng này: $|a|=\|g+v\|\approx g+v_\parallel+\|v_\perp\|^2/(2g)$, nên rung ngang bậc $1\times$ biên độ $A$ sinh thêm thành phần biên độ $A^2/(4g)$ ở bậc $2\times$ của $|a|$.
+
+\begin{table}[h]\centering\small
+\caption{Bỏ-một-tốc-độ (trung bình qua 3 mức tốc độ và 5 hạt giống; đơn vị \% trừ AUC). Hiệu chỉnh lại: ngưỡng là phân vị 99\,\% trên một phiên bình thường của mức tốc độ mới; mô hình giữ nguyên.}\label{tab:phone-speed}
+\input{generated/phone_speed}
+\end{table}
+
+\paragraph{Độ bền theo tốc độ.} Khi kiểm tra ở mức tốc độ chưa gặp (\cref{tab:phone-speed}), AUC của mọi phương pháp giảm xuống 0,59--0,72. Với ngưỡng từ các mức cũ, PCA $T^2$+SPE báo động giả \PhSpFarB\,\% số cửa sổ với đặc trưng dải tần và \PhSpFarO\,\% với đặc trưng theo bậc. Hiệu chỉnh lại ngưỡng bằng một phiên bình thường ở tốc độ mới giảm báo động giả còn \PhSpFarBR\,\% và \PhSpFarOR\,\%, đổi lại tỷ lệ phát hiện giảm (với dải tần: từ \PhSpDrB\,\% xuống \PhSpDrBR\,\%). Có hai điểm khác với CWRU. Thứ nhất, AUC cũng giảm: đổi tốc độ quạt làm thay đổi chính cấu trúc của dữ liệu bình thường, không chỉ dịch ngưỡng. Thứ hai, PCA hàm nhân và SVM một lớp có tỷ lệ phát hiện bằng 0 sau hiệu chỉnh với đặc trưng dải tần. Ở xa vùng dữ liệu huấn luyện, nhân RBF tiến về 0 nên điểm số bão hòa ở cùng một giá trị; ngưỡng hiệu chỉnh nằm ngay ở mức bão hòa và không cửa sổ nào vượt được. Đặc trưng theo bậc bền hơn trước tốc độ mới, đúng với mục đích thiết kế, nhưng kém hơn khi tốc độ đã có trong tập huấn luyện. Có hai lý do: chuẩn hóa theo năng lượng làm mất mức rung tuyệt đối, vốn là dấu hiệu chính của mất cân bằng; và tần số qua cánh $3f_r$, nằm trên Nyquist, bị tính vào ``năng lượng ngoài các bậc''.
+
+\subsection{Kiểm định ngoài trên dữ liệu ổ lăn CWRU}\label{sec:D-cwru}
+\paragraph{Dữ liệu.} Bộ dữ liệu của Case Western Reserve University Bearing Data Center~\cite{cwru} ghi rung động cơ cảm ứng 2\,hp ở 4 mức tải (0--3\,hp, 1797--1730 vòng/phút), với lỗi điểm tạo bằng gia công tia lửa điện ở vòng trong (IR), bi (B) và vòng ngoài (OR, ba vị trí). Chúng tôi dùng bản chuyển đổi \code{.npz} đã làm sạch siêu dữ liệu~\cite{srigas}, kênh gia tốc kế đầu truyền động (DE). Sử dụng: \input{generated/cwru_meta}. Một chi tiết dễ sai: bản ghi bình thường dài khoảng 485\,000 mẫu, tức khoảng 10\,s ở 48\,kHz, cùng thời lượng với bản ghi lỗi DE12 (khoảng 122\,000 mẫu ở 12\,kHz), nên dữ liệu bình thường được ghi ở 48\,kHz. Để không trộn hai tần số lấy mẫu, chúng tôi chỉ dùng bản ghi lỗi DE48.
+
+\paragraph{Thiết lập.} Cùng mã nguồn với dữ liệu điện thoại (một kênh, cửa sổ 0,25\,s chồng lấp 50\,\%, 24 đặc trưng dải tần). Mỗi bản ghi bình thường được cắt thành 5 \emph{khối thời gian} liên tiếp \emph{trước} khi chia cửa sổ, nên không cửa sổ nào vắt qua hai khối. Ở phần gập $j$: khối $j$ dùng để kiểm tra, khối $j{+}1$ để kiểm định (đặt ngưỡng), ba khối còn lại để huấn luyện. Bản ghi lỗi không bao giờ được dùng để huấn luyện hay đặt ngưỡng.
+
+\begin{table}[h]\centering\small
+\caption{CWRU ở 48\,kHz, huấn luyện trên cả 4 mức tải (5 khối thời gian). Cột ``Vòng trong/Bi/Vòng ngoài'': tỷ lệ phát hiện theo loại lỗi.}\label{tab:cwru48}
+\input{generated/cwru_48k}
+\end{table}
+
+\paragraph{Kết quả ở tần số gốc.} Ở 48\,kHz mọi phương pháp đều đạt AUC bằng 1 và phát hiện mọi cửa sổ lỗi, với báo động giả quanh mức mục tiêu (\cref{tab:cwru48}). Điều này nhất quán với nhận xét của Smith và Randall~\cite{smith2015}: phần lớn các trường hợp lỗi CWRU dễ chẩn đoán, nên CWRU chỉ đủ để \emph{kiểm tra tính đúng đắn} của quy trình, không đủ để xếp hạng phương pháp. \Cref{fig:cwru-monitor} minh họa biểu đồ giám sát: cả $T^2$ và SPE vượt ngưỡng hơn ba bậc độ lớn ngay khi chuyển sang lỗi vòng trong 0,007$''$ (mô hình $k=\CwruK$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{cwru_monitor}
+\caption{Biểu đồ giám sát $T^2$/SPE (thang log) trên CWRU, 1797 vòng/phút: khối kiểm tra bình thường, sau đó là lỗi vòng trong 0,007$''$. Nét đứt: ngưỡng thực nghiệm; chấm: giới hạn $F$ và Jackson--Mudholkar.}\label{fig:cwru-monitor}
+\end{figure}
+
+\paragraph{Ảnh hưởng của tần số lấy mẫu.} Để định lượng giới hạn của cảm biến điện thoại, chúng tôi hạ tần số lấy mẫu (có lọc chống chồng phổ, \code{scipy.signal.resample\_poly}) xuống 12\,kHz, 1\,kHz và 200\,Hz, giữ nguyên thời lượng cửa sổ (\cref{tab:cwrufs}, \cref{fig:cwru-fs}). Ở 12\,kHz kết quả vẫn hoàn hảo; ở 1\,kHz tỷ lệ phát hiện giảm rõ, lỗi bi khó nhất; ở 200\,Hz AUC chỉ còn khoảng 0,7 và phần lớn lỗi không bị phát hiện. Nguyên nhân vật lý: lỗi ổ lăn biểu hiện chủ yếu ở cộng hưởng kết cấu tần số kHz bị điều biến bởi tần số lỗi (với ổ 6205 ở 1797 vòng/phút, tần số lỗi vòng ngoài khoảng $3{,}6\times f_r\approx107$\,Hz, đã vượt Nyquist 100\,Hz). \Cref{fig:cwru-spectra} cho thấy ở 48\,kHz phổ các lỗi tách biệt rõ trên dải 2--6\,kHz, còn sau khi hạ về 200\,Hz các phổ gần như chồng lên nhau. \textbf{Hệ quả:} cảm biến điện thoại phù hợp với lỗi \emph{tần số thấp} (mất cân bằng, lỏng, cọ xát ở vài bậc đầu của $f_r$), như trong thí nghiệm quạt; với lỗi ổ lăn cần gia tốc kế có $f_s\ge10$\,kHz.
+
+\begin{table}[h]\centering\small
+\caption{PCA $T^2$+SPE trên CWRU theo tần số lấy mẫu; ba cột cuối là tỷ lệ phát hiện theo đường kính lỗi.}\label{tab:cwrufs}
+\input{generated/cwru_fs}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{cwru_fs}
+\caption{AUC và tỷ lệ phát hiện (tại báo động giả 1\,\% trên tập kiểm định) khi giảm tần số lấy mẫu; thanh lỗi: độ lệch chuẩn qua 5 phần gập.}\label{fig:cwru-fs}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{cwru_spectra}
+\caption{Mật độ phổ công suất (Welch) của 1\,s tín hiệu, 1797 vòng/phút: ở 48\,kHz gốc (trên) và sau khi hạ về 200\,Hz (dưới).}\label{fig:cwru-spectra}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Bỏ-một-mức-tải trên CWRU (48\,kHz, PCA $T^2$+SPE): huấn luyện trên 3 mức tải, kiểm tra trên mức thứ tư. Trái: ngưỡng đặt trên dữ liệu kiểm định của 3 mức tải huấn luyện. Phải: ngưỡng hiệu chỉnh lại bằng một khối khoảng 2\,s dữ liệu bình thường của mức tải mới (mô hình giữ nguyên).}\label{tab:cwrulolo}
+\input{generated/cwru_lolo}
+\end{table}
+
+\paragraph{Thay đổi điều kiện vận hành.} \Cref{tab:cwrulolo} cho thấy hiện tượng quan trọng nhất của nghiên cứu. Khi kiểm tra ở mức tải chưa gặp, AUC vẫn bằng 1: điểm số bất thường vẫn \emph{xếp hạng} đúng mọi cửa sổ lỗi trên mọi cửa sổ bình thường. Nhưng ngưỡng đặt ở các mức tải cũ cho báo động giả 50--100\,\%, vì trạng thái bình thường mới cũng nằm ngoài vùng đã học. Chỉ cần hiệu chỉnh lại ngưỡng bằng khoảng 2\,s dữ liệu bình thường ở điều kiện mới, với mô hình PCA giữ nguyên, báo động giả giảm còn khoảng 5--15\,\% mà tỷ lệ phát hiện vẫn 100\,\%. Phần còn lại cách mục tiêu 1\,\% chủ yếu do ước lượng phân vị 99\,\% từ chỉ khoảng 15 cửa sổ.
+
+\subsection{Thảo luận}\label{sec:D-thao-luan}
+\paragraph{Ngưỡng và dữ liệu bình thường quan trọng hơn thuật toán.} Trên dữ liệu quạt, bảy phương pháp gần ngang nhau về AUC. Phần lớn sai số đến từ biến thiên giữa các phiên bình thường (tốc độ trôi, cách gắn), thứ mà không mô hình nào học được nếu tập huấn luyện không chứa. CWRU (thay đổi tải) và thí nghiệm quạt (thay đổi tốc độ) cùng cho thấy ngưỡng không chuyển giao sang điều kiện vận hành mới, và vài giây đến vài phút dữ liệu bình thường ở điều kiện mới là đủ để hiệu chỉnh lại ngưỡng. Khác biệt là trên quạt, ngay cả khả năng xếp hạng (AUC) cũng giảm, nên ngoài hiệu chỉnh ngưỡng cần có dữ liệu bình thường ở mọi chế độ vận hành. Ba cách xử lý theo chi phí tăng dần: (i) hiệu chỉnh lại ngưỡng mỗi khi đổi chế độ; (ii) một mô hình hoặc một ngưỡng cho mỗi chế độ, chọn theo tốc độ đo được; (iii) cập nhật mô hình trực tuyến bằng PCA tăng dần có hệ số quên (A2), chỉ cập nhật khi không có báo động để tránh ``học'' luôn lỗi.
+
+\paragraph{Vì sao chọn PCA khi các phương pháp gần ngang nhau.} So với SVM một lớp, rừng cô lập hay bộ tự mã hóa phi tuyến, PCA có: giới hạn kiểm soát có cơ sở lý thuyết (B6, \cref{tab:far}); khả năng giải thích qua phân rã đóng góp $T^2$/SPE, như ở \cref{fig:phone-monitor}, nơi phân rã chỉ đúng bậc $2f_r$ theo phương thẳng đứng; chi phí huấn luyện và suy luận rất nhỏ (một phép nhân ma trận $d\times k$), chạy được trên vi điều khiển; phiên bản trực tuyến chính xác (A2). Ngoài ra, khác với PCA hàm nhân và SVM một lớp, điểm số của PCA tuyến tính không bão hòa khi dữ liệu đi xa vùng huấn luyện, nên vẫn hiệu chỉnh lại ngưỡng được.
+
+\paragraph{Bài học cho thiết kế thí nghiệm.} Dữ liệu thật bộc lộ những điều mô phỏng không có. Trên dữ liệu mô phỏng (\cref{app:mo-phong}), mọi phương pháp đạt AUC trên 0,95 và đặc trưng theo bậc gần như miễn nhiễm với đổi tốc độ. Nếu thu lại, nhóm sẽ: (i) xen kẽ ngẫu nhiên thứ tự các trạng thái thay vì ghi mỗi loại lỗi thành một khối, để trạng thái không trùng với buổi ghi, giờ ghi và cách gắn; (ii) ghi thêm phiên bình thường ở đầu và cuối mỗi khối; (iii) đo tốc độ quay độc lập (video quay chậm hoặc máy đo tốc độ) và ghi điện áp lưới; (iv) cố định cảm biến bằng keo cứng và đánh dấu vị trí, chụp ảnh mỗi lần gắn lại; (v) dùng điện thoại Android lấy mẫu từ 200\,Hz trở lên để tần số qua cánh $3f_r$ nằm dưới Nyquist.
+
+\paragraph{Chuyển giao sang bơm, quạt và động cơ công nghiệp.} Quy trình giữ nguyên, nhưng cần: gia tốc kế công nghiệp (IEPE, $f_s\ge10$\,kHz) gắn bằng bulông hoặc nam châm tại gối đỡ; một mô hình cho mỗi máy hoặc mỗi chế độ vận hành; tín hiệu tốc độ (tachometer hoặc dữ liệu từ biến tần) để tính đặc trưng theo bậc chính xác; một lớp ngưỡng tuyệt đối theo mức rung của tiêu chuẩn ISO 10816/20816 song song với ngưỡng thống kê.
+
+\paragraph{Hạn chế.} (i) Lỗi được tạo nhân tạo trên quạt gia dụng, không đại diện cho lỗi tự nhiên phát triển dần. (ii) Một điện thoại, một quạt, một vị trí gắn; mô hình không chuyển trực tiếp sang thiết bị khác. (iii) Chỉ 18 phiên bình thường, nên ngưỡng phân vị 99\,\% ước lượng từ vài phiên kiểm định rất nhạy với một phiên bất thường. (iv) Trạng thái trùng với khối ghi (giờ, tốc độ thực, cách gắn); bộ đối chứng $f_r$ và cột ``Lỗi cùng $f_r$'' chỉ kiểm soát được yếu tố tốc độ, không kiểm soát được cách gắn. (v) Chồng phổ ở 100\,Hz làm các dải trên khoảng 20\,Hz khó diễn giải vật lý. (vi) Trên CWRU, các cửa sổ của cùng một bản ghi lỗi không độc lập, và các bản ghi đều rất ngắn (khoảng 10\,s).

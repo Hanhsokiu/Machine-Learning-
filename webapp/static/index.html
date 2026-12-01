@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề tài 8 – Bảng điều khiển</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Đề tài 8 · PCA, SVD và phát hiện bất thường rung</h1>
+    <div class="sub">Bảng điều khiển: chạy thí nghiệm, quản lý dữ liệu, xem kết quả</div>
+  </div>
+  <div class="env" id="env"></div>
+</header>
+<main>
+  <aside>
+    <div class="card">
+      <h2>Chạy</h2>
+      <button class="big" id="runall">▶ Chạy tất cả</button>
+      <p class="note">Kiểm thử → C1–C3 → CWRU → Phần D → hình → bảng → PDF. Bước thiếu điều kiện tự bỏ qua.</p>
+      <div id="progress" class="progress hidden">
+        <div class="bar"><div id="barfill"></div></div>
+        <div class="ptext" id="ptext"></div>
+        <button id="stopbtn" class="danger">■ Dừng</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Từng bước</h2>
+      <div id="steps"></div>
+    </div>
+  </aside>
+  <section>
+    <div class="card">
+      <div class="row"><h2>Tiến trình</h2><span class="badge" id="cur">sẵn sàng</span></div>
+      <div id="summary"><p class="note">Chưa chạy bước nào trong phiên làm việc này.</p></div>
+      <details id="logbox"><summary>Nhật ký chạy</summary><pre id="log"></pre></details>
+    </div>
+    <div class="card">
+      <nav class="tabs" id="tabs"></nav>
+      <div id="tab"><p class="note">Đang tải…</p></div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

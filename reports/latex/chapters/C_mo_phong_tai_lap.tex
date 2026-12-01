@@ -1,0 +1,29 @@
+\section{Kiểm thử quy trình trên dữ liệu mô phỏng}\label{app:mo-phong}
+
+\textbf{Lưu ý: số liệu trong phụ lục này đến từ tín hiệu \emph{mô phỏng} (\code{lowrank/simulate.py}), chỉ dùng để kiểm tra rằng quy trình Phần D chạy đúng trước khi có dữ liệu thật. Đây không phải kết quả thực nghiệm.} Mô hình mô phỏng: $f_r=\text{rpm}/60$ có trôi nhẹ, 3 cánh; mất cân bằng làm tăng bậc $1\times$ trên hai trục hướng kính; lỏng chân sinh hài $2\times$--$6\times$ và $0{,}5\times$ kèm cắt biên; cọ xát là xung mỗi vòng kích thích cộng hưởng 80\,Hz; nhiễu Gauss. Dữ liệu gồm \input{generated/demo_orders_meta}.
+
+\begin{table}[h]\centering\small
+\caption{Mô phỏng, chia theo phiên: đặc trưng dải tần (trên) và theo bậc (dưới).}
+\input{generated/demo_bands_session}\par\vspace{2mm}
+\input{generated/demo_orders_session}
+\end{table}
+\begin{table}[h]\centering\small
+\caption{Mô phỏng, bỏ-một-tốc-độ.}
+\input{generated/demo_speed}
+\end{table}
+Trên mô phỏng, quy trình chạy đúng và các phương pháp đạt AUC trên 0,95. Với đặc trưng dải tần, 6/7 phương pháp báo động giả 100\,\% ở tốc độ chưa gặp (rừng cô lập khoảng 40\,\%), vì các đỉnh phổ dịch theo tốc độ; đặc trưng theo bậc giữ AUC khoảng 0,95--0,99 và báo động giả 2--6\,\%. Kết quả trên dữ liệu thật (\cref{sec:D-ket-qua}) kém hơn nhiều, vì mô phỏng không có tốc độ trôi giữa các buổi ghi, thay đổi cách gắn cảm biến và chồng phổ. Mô phỏng chỉ dùng để kiểm tra mã, không dùng để đánh giá phương pháp.
+
+\section{Tái lập kết quả}\label{app:tai-lap}
+\begin{lstlisting}[language=bash]
+conda env create -f environment.yml && conda activate de-tai-8   # hoac pip install -r requirements.txt
+python -m pytest -q tests       # kiem thu: Phan A doi chieu scikit-learn + du lieu/web
+python web_app.py               # giao dien web: chay tung buoc, du lieu, giam sat T2/SPE
+python run_all.py               # hoac: chay toan bo quy trinh bang mot lenh
+# du lieu dien thoai: nhap ca thu muc ZIP phyphox (ten <trang thai>_muc<toc do>_<lan>.zip)
+python scripts/import_phyphox.py D:\ML\DuLieuQuat   # -> data/raw/ + data/manifest.csv
+python experiments/d_pipeline.py --manifest data/manifest.csv --features bands \
+       --out reports/results/phone_bands.json      # tuong tu voi --features orders
+python experiments/make_figures.py && python experiments/make_tables.py
+cd reports/latex && latexmk -xelatex main.tex
+\end{lstlisting}
+Mọi hạt giống ngẫu nhiên được cố định (\code{SEEDS = [0,...,4]}). Mọi con số trong các bảng được sinh tự động từ \code{reports/results/*.json} bởi \code{experiments/make\_tables.py}; không có số liệu nhập tay. Cấu trúc kho mã: \code{lowrank/} (Phần A), \code{tests/}, \code{experiments/} (Phần C, D, CWRU, hình, bảng), \code{data/} (dữ liệu thô, \code{manifest.csv}, dữ liệu ngoài), \code{reports/} (kết quả, hình, mã nguồn LaTeX), \code{docs/} (thẻ dữ liệu, thẻ mô hình dạng Markdown).

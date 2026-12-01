@@ -1,0 +1,214 @@
+\section{Phần B -- Chứng minh lý thuyết}\label{sec:B}
+
+Thứ tự trình bày được chọn để các kết quả xây dựng lên nhau: B1 (Ky Fan) cho nghiệm PCA; B2 (Eckart--Young--Mirsky) cho tính tối ưu của SVD cắt cụt và kéo theo B3 (bộ tự mã hóa tuyến tính); B4, B5 là cơ sở của các thuật toán ngẫu nhiên và lặp ở A2; B6 là cơ sở của giới hạn kiểm soát ở A4. Mỗi chứng minh ghi rõ từng bước và lý do; cuối mỗi mục là phần kiểm chứng số học ở Phần C hoặc Phần A.
+
+\subsection{B1. Cực đại phương sai chiếu, cực tiểu sai số tái tạo và định lý Ky Fan}
+
+\begin{assumption}\label{ass:B1}
+$\Sigma\in\R^{d\times d}$ đối xứng nửa xác định dương với phân rã riêng $\Sigma=Q\Lambda Q\T$, $Q=[q_1,\dots,q_d]$ trực giao, $\lambda_1\ge\dots\ge\lambda_d\ge0$; $1\le k\le d$. Dữ liệu $z_1,\dots,z_n$ đã quy tâm và $\Sigma=\frac1{n-1}\sum_iz_iz_i\T$.
+\end{assumption}
+
+\begin{proposition}[B1]\label{prop:B1}
+Dưới \cref{ass:B1}, với mọi $U\in\R^{d\times k}$ có $U\T U=I_k$:
+\begin{enumerate}
+\item[(a)] $\frac1{n-1}\sum_i\norm{z_i-UU\T z_i}^2=\tr\Sigma-\tr(U\T\Sigma U)$; do đó cực tiểu sai số tái tạo tương đương cực đại phương sai chiếu $\tr(U\T\Sigma U)$.
+\item[(b)] (Ky Fan) $\max_{U\T U=I_k}\tr(U\T\Sigma U)=\sum_{i=1}^k\lambda_i$, đạt tại $U=[q_1,\dots,q_k]$. Nếu $\lambda_k>\lambda_{k+1}$ thì mọi nghiệm có dạng $[q_1,\dots,q_k]O$ với $O\in O(k)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a) Sai số tái tạo.} Vì $U\T U=I_k$ nên $P=UU\T$ đối xứng và lũy đẳng: $P^2=U(U\T U)U\T=P$. Do đó $(I-P)\T(I-P)=I-2P+P^2=I-P$, và với mọi $z$:
+\[
+\norm{z-Pz}^2=z\T(I-P)z=\norm z^2-z\T UU\T z=\norm z^2-\norm{U\T z}^2 .
+\]
+Lấy trung bình trên dữ liệu, dùng $\norm{U\T z}^2=\tr(U\T zz\T U)$ và tính tuyến tính của vết:
+\[
+\frac1{n-1}\sum_i\norm{U\T z_i}^2=\tr\Bigl(U\T\Bigl[\tfrac1{n-1}\textstyle\sum_iz_iz_i\T\Bigr]U\Bigr)=\tr(U\T\Sigma U),\qquad \frac1{n-1}\sum_i\norm{z_i}^2=\tr\Sigma .
+\]
+Vậy vế trái của (a) bằng $\tr\Sigma-\tr(U\T\Sigma U)$. Vì $\tr\Sigma$ không phụ thuộc $U$, cực tiểu sai số tái tạo tương đương cực đại $\tr(U\T\Sigma U)$.
+
+\emph{(b) Đưa về bài toán chọn trọng số.} Đặt $W=Q\T U\in\R^{d\times k}$ với phần tử $w_{ij}$. Vì $Q$ trực giao, $W\T W=U\T QQ\T U=I_k$ và
+\[
+\tr(U\T\Sigma U)=\tr(U\T Q\Lambda Q\T U)=\tr(W\T\Lambda W)=\sum_{j=1}^k\sum_{i=1}^d\lambda_iw_{ij}^2=\sum_{i=1}^d\lambda_ih_i,\qquad h_i:=\sum_{j=1}^kw_{ij}^2 .
+\]
+Các trọng số $h_i$ thỏa hai ràng buộc:
+\begin{itemize}
+\item $\sum_ih_i=\sum_{i,j}w_{ij}^2=\tr(W\T W)=k$;
+\item $0\le h_i\le1$: các cột của $W$ trực chuẩn nên bổ sung được thành ma trận trực giao $[W\;W_\perp]\in\R^{d\times d}$; mỗi hàng của ma trận trực giao có chuẩn 1, còn $h_i$ là tổng bình phương $k$ phần tử đầu của hàng $i$, nên $h_i\le1$.
+\end{itemize}
+Như vậy $\tr(U\T\Sigma U)$ là tổng có trọng số của các trị riêng, tổng trọng số bằng $k$ và mỗi trọng số không quá 1; giá trị lớn nhất có được khi dồn trọng số 1 vào $k$ trị riêng lớn nhất. Viết chặt chẽ:
+\[
+\sum_i\lambda_ih_i-\sum_{i\le k}\lambda_i=\sum_{i\le k}\lambda_i(h_i-1)+\sum_{i>k}\lambda_ih_i
+\le\lambda_k\sum_{i\le k}(h_i-1)+\lambda_k\sum_{i>k}h_i=\lambda_k\Bigl(\sum_ih_i-k\Bigr)=0,
+\]
+trong đó bất đẳng thức dùng $h_i-1\le0$, $\lambda_i\ge\lambda_k$ khi $i\le k$, và $h_i\ge0$, $\lambda_i\le\lambda_k$ khi $i>k$. Với $U=[q_1,\dots,q_k]$ thì $W=\bigl[\begin{smallmatrix}I_k\\0\end{smallmatrix}\bigr]$, $h=(1,\dots,1,0,\dots,0)$ và đẳng thức xảy ra: $\tr(U\T\Sigma U)=\sum_{i\le k}\lambda_i$.
+
+\emph{Tính duy nhất.} Nếu $\lambda_k>\lambda_{k+1}$, đẳng thức đòi hỏi $\sum_{i>k}(\lambda_k-\lambda_i)h_i=0$ và $\sum_{i\le k}(\lambda_i-\lambda_k)(1-h_i)=0$; vì $\lambda_k-\lambda_i>0$ khi $i>k$ nên $h_i=0$ với mọi $i>k$, tức các hàng $k+1,\dots,d$ của $W$ bằng 0. Khi đó $W=\bigl[\begin{smallmatrix}O\\0\end{smallmatrix}\bigr]$ với $O\T O=W\T W=I_k$, và $U=QW=[q_1,\dots,q_k]O$.
+\end{proof}
+
+\begin{remark}[cách nhìn bằng nhân tử Lagrange]\label{rem:lagrange}
+Với $k=1$, đặt $\mathcal L(u,\lambda)=u\T\Sigma u-\lambda(u\T u-1)$. Điều kiện $\nabla_u\mathcal L=2\Sigma u-2\lambda u=0$ cho $\Sigma u=\lambda u$: mọi điểm dừng là vector riêng, và tại $u=q_i$ giá trị hàm mục tiêu là $q_i\T\Sigma q_i=\lambda_i$; cực đại là $\lambda_1$ (thương Rayleigh). Với $k>1$, điều kiện dừng là $\Sigma U=UM$ với $M=U\T\Sigma U$ đối xứng, tức $\spn(U)$ là không gian con bất biến của $\Sigma$ và $\tr(U\T\Sigma U)$ bằng tổng của $k$ trị riêng nào đó. Phương pháp Lagrange chỉ cho điều kiện cần; lập luận trọng số ở (b) mới chứng minh chọn $k$ trị riêng lớn nhất là cực đại toàn cục.
+\end{remark}
+\emph{Kiểm chứng số:} C1 (\cref{sec:C1}) kiểm tra (a), (b) và \cref{rem:lagrange} bằng tính tay; hệ quả trực tiếp là công thức tỷ lệ phương sai giải thích dùng ở A1.
+
+\subsection{B2. Định lý Eckart--Young--Mirsky}
+
+Ký hiệu SVD $A=\sum_i\sigma_iu_iv_i\T$ với $\{u_i\}$, $\{v_i\}$ trực chuẩn; khi đó $Av_i=\sigma_iu_i$. Ta dùng hai đẳng thức: $\norm M_2=\sigma_1(M)$ và $\norm M_F^2=\tr(M\T M)=\sum_i\sigma_i(M)^2$ (vết bằng tổng trị riêng của $M\T M$).
+
+\begin{lemma}[dạng chuẩn phổ]\label{lem:ey2}
+Với $A\in\R^{m\times n}$ có giá trị kỳ dị $\sigma_1\ge\sigma_2\ge\cdots$ và mọi $B$ có $\rank B\le r$: $\norm{A-B}_2\ge\sigma_{r+1}(A)$.
+\end{lemma}
+\begin{proof}
+Theo định lý hạng--số chiều, $\dim\ker B=n-\rank B\ge n-r$. Không gian $\mathcal V=\spn\{v_1,\dots,v_{r+1}\}$ có số chiều $r+1$. Vì $\dim\ker B+\dim\mathcal V\ge n+1>n$, hai không gian con này của $\R^n$ có giao khác $\{0\}$; chọn $w$ trong giao với $\norm w=1$ và viết $w=\sum_{i\le r+1}c_iv_i$, $\sum_ic_i^2=1$. Do $Bw=0$ và các $u_i$ trực chuẩn:
+\[
+\norm{(A-B)w}^2=\norm{Aw}^2=\Bigl\|\sum_{i\le r+1}c_i\sigma_iu_i\Bigr\|^2=\sum_{i\le r+1}\sigma_i^2c_i^2\ge\sigma_{r+1}^2\sum_{i\le r+1}c_i^2=\sigma_{r+1}^2 .
+\]
+Vậy $\norm{A-B}_2=\max_{\norm x=1}\norm{(A-B)x}\ge\norm{(A-B)w}\ge\sigma_{r+1}$.
+\end{proof}
+
+\begin{lemma}[bất đẳng thức Weyl cho giá trị kỳ dị]\label{lem:weyl}
+Với $C=A-B$ và mọi $i,j\ge1$: $\sigma_{i+j-1}(A)\le\sigma_i(C)+\sigma_j(B)$.
+\end{lemma}
+\begin{proof}
+Gọi $C_{i-1}$, $B_{j-1}$ là SVD cắt cụt bậc $i-1$, $j-1$ của $C$, $B$ (bằng 0 nếu bậc bằng 0). Phần còn lại $C-C_{i-1}$ là SVD của $C$ bỏ $i-1$ số hạng đầu, nên giá trị kỳ dị lớn nhất của nó là $\sigma_i(C)$, tức $\norm{C-C_{i-1}}_2=\sigma_i(C)$; tương tự $\norm{B-B_{j-1}}_2=\sigma_j(B)$. Ma trận $C_{i-1}+B_{j-1}$ có hạng $\le i+j-2$, nên theo \cref{lem:ey2} (với $r=i+j-2$), $A=C+B$ và bất đẳng thức tam giác:
+\[
+\sigma_{i+j-1}(A)\le\norm{A-C_{i-1}-B_{j-1}}_2=\norm{(C-C_{i-1})+(B-B_{j-1})}_2\le\sigma_i(C)+\sigma_j(B).\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[B2, Eckart--Young--Mirsky]\label{thm:B2}
+Với mọi $A\in\R^{m\times n}$ và $k<\rank A$,
+\[
+\min_{\rank B\le k}\norm{A-B}_F^2=\sum_{i>k}\sigma_i^2(A),
+\]
+đạt tại $A_k=\sum_{i\le k}\sigma_iu_iv_i\T$.
+\end{theorem}
+\begin{proof}
+\emph{Cận dưới.} $\rank B\le k$ nên $\sigma_{k+1}(B)=0$. Áp dụng \cref{lem:weyl} với $j=k+1$: $\sigma_{i+k}(A)\le\sigma_i(A-B)+\sigma_{k+1}(B)=\sigma_i(A-B)$ với mọi $i\ge1$. Do đó
+\[
+\norm{A-B}_F^2=\sum_{i\ge1}\sigma_i(A-B)^2\ge\sum_{i\ge1}\sigma_{i+k}(A)^2=\sum_{i>k}\sigma_i^2(A).
+\]
+\emph{Đạt được.} $A-A_k=\sum_{i>k}\sigma_iu_iv_i\T$ là một SVD (các $u_i$, $v_i$ vẫn trực chuẩn), nên các giá trị kỳ dị của nó là $\sigma_{k+1},\sigma_{k+2},\dots$ và $\norm{A-A_k}_F^2=\sum_{i>k}\sigma_i^2$.
+\end{proof}
+\begin{corollary}\label{cor:ey}
+$\min_{\rank B\le k}\norm{A-B}_2=\sigma_{k+1}(A)$ (từ \cref{lem:ey2} và $\norm{A-A_k}_2=\sigma_{k+1}$). Đây là thước đo tối ưu dùng làm mẫu số trong C4.
+\end{corollary}
+\begin{remark}[liên hệ với B1]\label{rem:B1B2}
+Với $A=\Xc$ thì $\Xc\T\Xc=(n-1)\Sigma$, nên $\sigma_i^2=(n-1)\lambda_i$ và vector kỳ dị phải $v_i$ chính là vector riêng $q_i$. Sai số tái tạo tối ưu với $k$ thành phần là $\sum_{i>k}\sigma_i^2=(n-1)\sum_{i>k}\lambda_i$, đúng bằng $(n-1)$ lần vế phải của B1(a) tại $U=V_k$. Ba cách nhìn --- cực đại phương sai chiếu, cực tiểu sai số tái tạo, xấp xỉ hạng thấp tốt nhất --- cho cùng một nghiệm.
+\end{remark}
+\emph{Kiểm chứng số:} C1 ($\norm{X-X_1}_F^2=\sigma_2^2=8$) và C4 (\cref{tab:c4}: SVD đầy đủ đạt đúng tỷ số 1).
+
+\subsection{B3. Bộ tự mã hóa tuyến tính đạt cực tiểu toàn cục tại phép chiếu trực giao}
+
+\begin{proposition}[B3]\label{prop:B3}
+Cho $\Xc\in\R^{n\times d}$ với giá trị kỳ dị $\sigma_1\ge\dots$, vector kỳ dị phải $V$. Xét $L(W_e,W_d)=\norm{\Xc-\Xc W_eW_d\T}_F^2$ với $W_e,W_d\in\R^{d\times k}$, $k<\rank\Xc$. Khi đó
+\[
+\min_{W_e,W_d}L=\sum_{i>k}\sigma_i^2,
+\]
+và cực tiểu đạt được khi ánh xạ tái tạo $x\mapsto W_dW_e\T x$ là phép chiếu trực giao $V_kV_k\T$ lên không gian con chính (chẳng hạn $W_e=W_d=V_k$). Ngược lại, nếu $\sigma_k>\sigma_{k+1}$ thì tại mọi cực tiểu toàn cục, $\Xc W_eW_d\T=\Xc V_kV_k\T$, tức ánh xạ tái tạo trùng phép chiếu trực giao trên không gian hàng của dữ liệu.
+\end{proposition}
+\begin{proof}
+\emph{Cận dưới.} Đặt $M=W_eW_d\T\in\R^{d\times d}$. $M$ là tích của hai ma trận qua chiều trong $k$ nên $\rank M\le k$, và $\rank(\Xc M)\le\rank M\le k$. Theo \cref{thm:B2} với $B=\Xc M$: $L=\norm{\Xc-\Xc M}_F^2\ge\sum_{i>k}\sigma_i^2$.
+
+\emph{Đạt được.} Với $W_e=W_d=V_k$ thì $M=V_kV_k\T$ và $\Xc V_kV_k\T=U\Sigma V\T V_kV_k\T=\sum_{i\le k}\sigma_iu_iv_i\T=(\Xc)_k$, nên $L=\sum_{i>k}\sigma_i^2$: cận dưới đạt được.
+
+\emph{Chiều ngược lại.} Ta chứng minh khi $\sigma_k>\sigma_{k+1}$ thì xấp xỉ hạng $\le k$ tối ưu theo chuẩn Frobenius là duy nhất và bằng $(\Xc)_k$. Giả sử $\rank B\le k$ và $\norm{\Xc-B}_F^2=\sum_{i>k}\sigma_i^2$. Gọi $P$ là phép chiếu trực giao lên không gian cột $\mathcal R$ của $B$, $r=\dim\mathcal R\le k$, và viết $P=HH\T$ với $H\in\R^{n\times r}$ có cột trực chuẩn. Vì $P(I-P)=0$, với mọi ma trận $Y$ ta có $\norm Y_F^2=\norm{PY}_F^2+\norm{(I-P)Y}_F^2$ (định lý Pythagoras cho từng cột). Áp dụng với $Y=\Xc-B$ và dùng $(I-P)B=0$:
+\begin{align*}
+\norm{\Xc-B}_F^2&=\norm{P(\Xc-B)}_F^2+\norm{(I-P)\Xc}_F^2\\
+&\ge\norm{(I-P)\Xc}_F^2=\tr\bigl(\Xc\T(I-P)\Xc\bigr)=\tr(\Xc\Xc\T)-\tr(H\T\Xc\Xc\T H),
+\end{align*}
+trong đó dùng $(I-P)^2=I-P$ và tính bất biến của vết với hoán vị vòng. Ma trận $\Xc\Xc\T$ có trị riêng $\sigma_i^2$ với vector riêng $u_i$; theo \cref{prop:B1}(b), $\tr(H\T\Xc\Xc\T H)\le\sum_{i\le r}\sigma_i^2\le\sum_{i\le k}\sigma_i^2$, nên vế phải $\ge\sum_{i>k}\sigma_i^2$. Đẳng thức ở mọi bước buộc: (i) $\tr(H\T\Xc\Xc\T H)=\sum_{i\le k}\sigma_i^2$, mà $\sigma_k>0$ (vì $k<\rank\Xc$) nên $r=k$, và theo phần duy nhất của \cref{prop:B1}(b) (dùng $\sigma_k>\sigma_{k+1}$) $\mathcal R=\spn\{u_1,\dots,u_k\}$; (ii) $P(\Xc-B)=0$, tức $B=P\Xc=\sum_{i\le k}u_iu_i\T\Xc=(\Xc)_k$. Áp dụng cho $B=\Xc M$ được $\Xc M=(\Xc)_k=\Xc V_kV_k\T$.
+\end{proof}
+\emph{Kiểm tra trực tiếp điều kiện bậc nhất.} Với phần dư $\Delta=\Xc W_eW_d\T-\Xc$, gradient là $\nabla_{W_d}L=2\Delta\T\Xc W_e$ và $\nabla_{W_e}L=2\Xc\T\Delta W_d$. Tại $W_e=W_d=V_k$: $\Delta=-\sum_{i>k}\sigma_iu_iv_i\T$ và $\Xc V_k=[\sigma_1u_1,\dots,\sigma_ku_k]$. Vì $u_i\perp u_j$ khi $i>k\ge j$ nên $\Delta\T\Xc V_k=0$; vì $v_i\T V_k=0$ khi $i>k$ nên $\Delta V_k=0$. Cả hai gradient bằng 0: $V_k$ là điểm dừng, và theo \cref{prop:B3} là cực tiểu toàn cục.
+\begin{remark}\label{rem:saddle}
+(i) $W_e,W_d$ riêng lẻ chỉ xác định đến một ma trận khả nghịch $G$: $(W_eG,\,W_dG^{-\top})$ cho cùng $M$. Vì vậy A3 so sánh $\spn(W_d)$ với $\spn(V_k)$ bằng góc chính. (ii) Baldi và Hornik~\cite{baldi1989} chứng minh thêm rằng mọi điểm tới hạn khác ứng với phép chiếu lên không gian sinh bởi một tập $k$ vector riêng \emph{không} phải $k$ vector đầu, và chúng là điểm yên ngựa; quỹ đạo hạ gradient đi ngang lân cận các điểm này, tạo ra các ``bậc'' trên đường mất mát ở \cref{fig:a3}.
+\end{remark}
+\emph{Kiểm chứng số:} \cref{fig:a3}, góc chính cuối cùng \AeAngle\ rad.
+
+\subsection{B4. Bổ đề Johnson--Lindenstrauss}
+
+\begin{theorem}[B4]\label{thm:B4}
+Cho $0<\varepsilon<1$, $n$ điểm trong $\R^D$ và $k\ge 4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$. Gọi $f(x)=Rx/\sqrt k$ với $R\in\R^{k\times D}$, $R_{ij}\overset{\text{iid}}{\sim}\mathcal N(0,1)$. Khi đó với xác suất ít nhất $1/n$, mọi cặp điểm $u,v$ thỏa
+$(1-\varepsilon)\norm{u-v}^2\le\norm{f(u)-f(v)}^2\le(1+\varepsilon)\norm{u-v}^2$.
+\end{theorem}
+\begin{proof}
+\emph{Bước 1 (một vector).} Với $x\ne0$ cố định, $(Rx)_j/\norm x=\sum_iR_{ji}x_i/\norm x$ là tổ hợp tuyến tính của các Gauss độc lập với hệ số có tổng bình phương $\sum_ix_i^2/\norm x^2=1$, nên có phân phối $\mathcal N(0,1)$; các toạ độ $j=1,\dots,k$ dùng các hàng khác nhau của $R$ nên độc lập. Vậy
+\[
+Z:=\frac{k\norm{f(x)}^2}{\norm x^2}=\frac{\norm{Rx}^2}{\norm x^2}\sim\chi^2_k,\qquad \E Z=k,\quad \operatorname{Var}Z=2k .
+\]
+Hàm sinh moment: với $g\sim\mathcal N(0,1)$ và $s<1/2$, $\E e^{sg^2}=\int_{\R}\frac1{\sqrt{2\pi}}e^{-(1-2s)x^2/2}\,dx=(1-2s)^{-1/2}$; do độc lập, $\E e^{sZ}=(1-2s)^{-k/2}$.
+
+\emph{Bước 2 (đuôi trên, kỹ thuật Chernoff).} Với $s\in(0,1/2)$, hàm $z\mapsto e^{sz}$ tăng, nên theo bất đẳng thức Markov
+\[
+\Pr[Z\ge(1+\varepsilon)k]=\Pr\bigl[e^{sZ}\ge e^{s(1+\varepsilon)k}\bigr]\le\frac{\E e^{sZ}}{e^{s(1+\varepsilon)k}}=(1-2s)^{-k/2}e^{-s(1+\varepsilon)k}.
+\]
+Cực tiểu hóa vế phải theo $s$ (đạo hàm của logarit: $\frac k{1-2s}-(1+\varepsilon)k=0$) cho $s=\frac{\varepsilon}{2(1+\varepsilon)}$; khi đó $1-2s=\frac1{1+\varepsilon}$, $s(1+\varepsilon)k=\frac{\varepsilon k}2$ và
+\[
+\Pr[Z\ge(1+\varepsilon)k]\le(1+\varepsilon)^{k/2}e^{-\varepsilon k/2}=\exp\Bigl(\tfrac k2\bigl(\ln(1+\varepsilon)-\varepsilon\bigr)\Bigr)\le\exp\Bigl(-\tfrac k2\bigl(\tfrac{\varepsilon^2}2-\tfrac{\varepsilon^3}3\bigr)\Bigr),
+\]
+dùng $\ln(1+\varepsilon)\le\varepsilon-\frac{\varepsilon^2}2+\frac{\varepsilon^3}3$ (khai triển Taylor bậc ba với phần dư $-\frac{\varepsilon^4}{4(1+\xi)^4}\le0$).
+
+\emph{Bước 3 (đuôi dưới).} Tương tự, với $s>0$ và $\E e^{-sZ}=(1+2s)^{-k/2}$:
+\[
+\Pr[Z\le(1-\varepsilon)k]=\Pr\bigl[e^{-sZ}\ge e^{-s(1-\varepsilon)k}\bigr]\le(1+2s)^{-k/2}e^{s(1-\varepsilon)k}.
+\]
+Chọn $s=\frac{\varepsilon}{2(1-\varepsilon)}$ (khi đó $1+2s=\frac1{1-\varepsilon}$, $s(1-\varepsilon)k=\frac{\varepsilon k}2$):
+\[
+\Pr[Z\le(1-\varepsilon)k]\le\exp\Bigl(\tfrac k2\bigl(\ln(1-\varepsilon)+\varepsilon\bigr)\Bigr)\le e^{-k\varepsilon^2/4}\le\exp\Bigl(-\tfrac k2\bigl(\tfrac{\varepsilon^2}2-\tfrac{\varepsilon^3}3\bigr)\Bigr),
+\]
+dùng $\ln(1-\varepsilon)\le-\varepsilon-\frac{\varepsilon^2}2$. Gộp hai đuôi: $\Pr\bigl[\,|Z/k-1|>\varepsilon\,\bigr]\le2\exp\bigl(-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)\bigr)$.
+
+\emph{Bước 4 (cận hợp).} Khi $k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ thì $\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)\ge2\ln n$. Với mỗi cặp $(u,v)$, áp dụng bước 2--3 cho $x=u-v$ ($f$ tuyến tính nên $f(u)-f(v)=f(u-v)$): xác suất vi phạm $\le2e^{-2\ln n}=2/n^2$. Có $\binom n2$ cặp nên xác suất có ít nhất một cặp vi phạm $\le\frac{n(n-1)}2\cdot\frac2{n^2}=1-\frac1n$. Vậy mọi cặp đều thỏa với xác suất $\ge1/n$.
+\end{proof}
+\emph{Áp số.} Với $n=1000$, $\varepsilon=0{,}2$: $\frac{\varepsilon^2}2-\frac{\varepsilon^3}3=0{,}02-0{,}00267=0{,}01733$ và $4\ln1000=27{,}63$, nên $k\ge1594{,}1$, tức $k=\JLkBound$, giá trị dùng trong C3.
+\begin{remark}
+Xác suất $1/n$ là cận rất bảo thủ; lặp lại phép chiếu $O(n)$ lần độc lập và kiểm tra sẽ thành công với xác suất hằng số. Bước 1 cho biết \emph{chính xác} phân phối của tỷ số méo một cặp ($\chi^2_k/k$, độ lệch chuẩn $\sqrt{2/k}$), còn bước 2--3 chỉ là một cận trên của đuôi. C3 (\cref{tab:c3}) so sánh tỷ lệ cặp vi phạm thực nghiệm với cả hai.
+\end{remark}
+
+\subsection{B5. Tốc độ hội tụ của lặp lũy thừa}
+
+\begin{proposition}[B5]\label{prop:B5}
+Cho $A$ đối xứng với các cặp riêng $(\lambda_i,u_i)$ trực chuẩn, $|\lambda_1|>|\lambda_2|\ge|\lambda_3|\ge\cdots$ và $u_1\T v_0\ne0$. Dãy $v_{t+1}=Av_t/\norm{Av_t}$ thỏa
+$\tan\angle(v_t,u_1)\le\bigl|\lambda_2/\lambda_1\bigr|^t\tan\angle(v_0,u_1)$.
+\end{proposition}
+\begin{proof}
+Phép chuẩn hóa chỉ đổi độ dài, nên quy nạp cho $v_t=A^tv_0/\norm{A^tv_0}$: $v_t$ cùng phương với $A^tv_0$. Khai triển $v_0=\sum_ic_iu_i$ với $c_1=u_1\T v_0\ne0$; vì $Au_i=\lambda_iu_i$ nên $A^tv_0=\sum_ic_i\lambda_i^tu_i$. Với vector $w=\sum_i w_iu_i$ có $w_1\ne0$, ta có $\cos\angle(w,u_1)=|w_1|/\norm w$, $\sin\angle(w,u_1)=\sqrt{\sum_{i\ge2}w_i^2}/\norm w$, nên $\tan\angle(w,u_1)=\sqrt{\sum_{i\ge2}w_i^2}/|w_1|$. Áp dụng cho $w=A^tv_0$ ($w_i=c_i\lambda_i^t$, $w_1\ne0$ vì $\lambda_1\ne0$) và dùng $|\lambda_i|\le|\lambda_2|$ với mọi $i\ge2$:
+\[
+\tan\angle(v_t,u_1)=\frac{\sqrt{\sum_{i\ge2}c_i^2\lambda_i^{2t}}}{|c_1||\lambda_1|^t}\le\frac{|\lambda_2|^t\sqrt{\sum_{i\ge2}c_i^2}}{|\lambda_1|^t|c_1|}=\Bigl|\frac{\lambda_2}{\lambda_1}\Bigr|^t\tan\angle(v_0,u_1).\qedhere
+\]
+\end{proof}
+\begin{corollary}[sai số của trị riêng ước lượng]\label{cor:B5}
+Nếu thêm $A\succeq0$ (chẳng hạn $A=\Xc\T\Xc$), thương Rayleigh $\hat\lambda_t=v_t\T Av_t$ thỏa
+$0\le\lambda_1-\hat\lambda_t\le\lambda_1\tan^2\angle(v_t,u_1)\le\lambda_1\bigl|\lambda_2/\lambda_1\bigr|^{2t}\tan^2\angle(v_0,u_1)$:
+trị riêng hội tụ với số mũ gấp đôi vector riêng.
+\end{corollary}
+\begin{proof}
+Viết $v_t=\sum_iw_iu_i$ với $\sum_iw_i^2=1$; khi đó $\hat\lambda_t=\sum_i\lambda_iw_i^2$, nên $\lambda_1-\hat\lambda_t=\sum_{i\ge2}(\lambda_1-\lambda_i)w_i^2$. Vì $0\le\lambda_i\le\lambda_1$, mỗi hệ số $\lambda_1-\lambda_i$ nằm trong $[0,\lambda_1]$, nên $0\le\lambda_1-\hat\lambda_t\le\lambda_1\sum_{i\ge2}w_i^2=\lambda_1\sin^2\angle(v_t,u_1)\le\lambda_1\tan^2\angle(v_t,u_1)$; bước cuối dùng \cref{prop:B5}.
+\end{proof}
+Nếu $v_0$ chọn ngẫu nhiên Gauss thì $c_1\ne0$ hầu chắc chắn. Hệ quả: để $\tan\angle$ giảm $1/\delta$ lần cần $t\ge\ln(1/\delta)/\ln|\lambda_1/\lambda_2|$ bước; khi các giá trị kỳ dị liên tiếp sát nhau (phổ suy giảm chậm), lặp lũy thừa chậm. Lặp trên $\Xc\T\Xc$ (như \code{top\_k\_power}) có $\lambda_i=\sigma_i^2$, nên tỷ số mỗi bước là $(\sigma_2/\sigma_1)^2$. Lặp $q$ lần trong SVD ngẫu nhiên (A2) dùng cùng cơ chế: $(AA\T)^qA$ có giá trị kỳ dị $\sigma_i^{2q+1}$, nên tỷ số $\sigma_{k+1}/\sigma_k$ được nâng lên lũy thừa $2q+1$ (C4). \emph{Kiểm chứng số:} \cref{fig:b5} và kiểm thử \code{test\_power\_iteration\_rate}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\linewidth]{b5_power}
+\caption{$\tan\angle(v_t,u_1)$ theo số bước (nét liền) và cận B5 (nét đứt) với ba tỷ số $\lambda_2/\lambda_1$, $d=50$. Đường nét liền dừng giảm ở $\approx10^{-15}$ do sai số làm tròn.}\label{fig:b5}
+\end{figure}
+
+\subsection{B6. Phân phối của $T^2$ khi tham số đã biết}
+
+\begin{proposition}[B6]\label{prop:B6}
+Giả sử $x\sim\mathcal N(\mu,\Sigma)$ với $\mu,\Sigma$ đã biết, $\Sigma=Q\Lambda Q\T$, $\lambda_1,\dots,\lambda_k>0$, và $t_i=q_i\T(x-\mu)$. Khi đó $T^2=\sum_{i=1}^kt_i^2/\lambda_i\sim\chi^2_k$.
+\end{proposition}
+\begin{proof}
+Đặt $Q_k=[q_1,\dots,q_k]$ và $t=Q_k\T(x-\mu)$. Vì $x-\mu\sim\mathcal N(0,\Sigma)$ và biến đổi tuyến tính của vector Gauss là Gauss, $t\sim\mathcal N(0,Q_k\T\Sigma Q_k)$. Do $Q\T Q_k=\bigl[\begin{smallmatrix}I_k\\0\end{smallmatrix}\bigr]$,
+\[
+Q_k\T\Sigma Q_k=(Q\T Q_k)\T\Lambda(Q\T Q_k)=\diag(\lambda_1,\dots,\lambda_k).
+\]
+Đặt $z_i=t_i/\sqrt{\lambda_i}$ (cần $\lambda_i>0$): $z\sim\mathcal N(0,I_k)$, với mật độ $(2\pi)^{-k/2}e^{-\norm z^2/2}=\prod_i\varphi(z_i)$ tách thành tích, nên các $z_i$ độc lập và cùng phân phối $\mathcal N(0,1)$. Vậy $T^2=\sum_it_i^2/\lambda_i=\sum_iz_i^2$ là tổng bình phương $k$ biến chuẩn tắc độc lập, tức $\chi^2_k$ theo định nghĩa, với $\E T^2=k$ và $\operatorname{Var}T^2=2k$.
+\end{proof}
+Viết gọn, $T^2=(x-\mu)\T Q_k\Lambda_k^{-1}Q_k\T(x-\mu)$ là khoảng cách Mahalanobis trong không gian con chính. Hệ quả: ngưỡng $\chi^2_k(1-\alpha)$ cho đúng tỷ lệ báo động giả $\alpha$ khi mô hình đúng.
+\begin{remark}\label{rem:B6}
+(i) Cùng lập luận cho $\SPE=\sum_{i>k}t_i^2=\sum_{i>k}\lambda_iz_i^2$, một tổng $\chi^2_1$ có trọng số, với $\E\,\SPE=\sum_{i>k}\lambda_i=\theta_1$ và $\operatorname{Var}\SPE=2\sum_{i>k}\lambda_i^2=2\theta_2$. Phân phối này không có dạng đóng, nên ta dùng xấp xỉ Box: chọn $g\chi^2_h$ có cùng hai moment, $gh=\theta_1$ và $2g^2h=2\theta_2$, suy ra $g=\theta_2/\theta_1$, $h=\theta_1^2/\theta_2$ (công thức ở A4); hoặc Jackson--Mudholkar (biến đổi lũy thừa $(\SPE/\theta_1)^{h_0}$ về gần chuẩn). (ii) Khi $\mu,\Sigma$ được ước lượng từ $n$ mẫu và $x$ là quan sát mới độc lập, $\frac{n(n-k)}{k(n-1)(n+1)}T^2\sim F_{k,n-k}$~\cite{tracy1992}; vì vậy giới hạn $\chi^2_k$ đánh giá thấp đuôi khi $n$ nhỏ (\cref{tab:far}). \emph{Kiểm chứng số:} kiểm định Kolmogorov--Smirnov của $T^2$ với $\chi^2_3$ trên 20\,000 mẫu cho $p=$\,\BsixKSp; biểu đồ phân vị ở \cref{fig:qq}.
+\end{remark}
+\begin{figure}[h]\centering
+\includegraphics[width=0.34\linewidth]{b6_qq}
+\caption{Biểu đồ phân vị--phân vị của $T^2$ (tham số đã biết, $k=3$) so với $\chi^2_3$.}\label{fig:qq}
+\end{figure}
