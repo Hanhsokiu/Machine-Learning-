@@ -115,9 +115,15 @@ class App:
         self.steps = build_steps(self.root, self.store)
         self.runner = Runner(self.steps, env)
         self.allowed_hosts: set = set()
+        self.allowed_origins: set = set()
 
     def set_port(self, port: int) -> None:
-        self.allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        hosts = {item.strip().lower() for item in os.getenv("ALLOWED_HOSTS", "").split(",") if item.strip()}
+        origins = {item.strip().rstrip("/") for item in os.getenv("ALLOWED_ORIGINS", "").split(",") if item.strip()}
+        self.allowed_hosts = hosts or {f"127.0.0.1:{port}", f"localhost:{port}"}
+        self.allowed_origins = origins or {
+            f"http://127.0.0.1:{port}", f"http://localhost:{port}"
+        }
 
     def results(self) -> dict:
         res_dir, fig_dir = self.root / "reports" / "results", self.root / "reports" / "figures"
@@ -191,12 +197,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------ bao mat
     def _guard(self, post: bool = False) -> bool:
-        if self.headers.get("Host", "") not in self.app.allowed_hosts:
+        if self.headers.get("Host", "").lower() not in self.app.allowed_hosts:
             self._err(403, "Host không hợp lệ")
             return False
         if post:
             origin = self.headers.get("Origin")
-            if origin is not None and origin not in {f"http://{h}" for h in self.app.allowed_hosts}:
+            if origin is not None and origin.rstrip("/") not in self.app.allowed_origins:
                 self._err(403, "Origin không hợp lệ")
                 return False
             if self.headers.get("X-Detai8") != "1":
@@ -286,11 +292,11 @@ class Handler(BaseHTTPRequestHandler):
         self._err(404, "không tìm thấy")
 
 
-def make_server(app: App, port: int = 8000, tries: int = 20) -> Server:
+def make_server(app: App, port: int = 8000, tries: int = 20, host: str = "127.0.0.1") -> Server:
     last = None
     for p in (range(port, port + tries) if port else [0]):
         try:
-            srv = Server(("127.0.0.1", p), Handler)
+            srv = Server((host, p), Handler)
             break
         except OSError as e:
             last = e
@@ -303,12 +309,13 @@ def make_server(app: App, port: int = 8000, tries: int = 20) -> Server:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Giao diện web Đề tài 8")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
     ap.add_argument("--no-browser", action="store_true", help="không tự mở trình duyệt")
     a = ap.parse_args(argv)
     app = App()
-    srv = make_server(app, a.port)
-    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    srv = make_server(app, a.port, host=a.host)
+    url = f"http://{a.host}:{srv.server_address[1]}"
     if srv.server_address[1] != a.port:
         print(f"Cổng {a.port} đang bận, dùng cổng {srv.server_address[1]}.")
     print(f"Giao diện web: {url}   (Ctrl+C để dừng)")
